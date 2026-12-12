@@ -21,9 +21,8 @@ None. The package talks to Moneta's App API over HTTPS with a typed `HttpClient`
 
 ## Authentication
 
-- **To Moneta:** the integration's API key, in the request header Moneta's App API names (FR-AU-08).
-  Moneta gives its keys a seller-visible prefix; the header's name and the prefix are not yet named in
-  `moneta-docs`, and are settled there before the package checks them.
+- **To Moneta:** the integration's API key, as `Authorization: Bearer <key>`, the way Hermes takes its
+  keys. Every request and answer has the shape `moneta-docs` §5.11 *App API Payloads* lays out.
 - **From Moneta:** webhooks are signed under the Standard Webhooks specification (`webhook-id`,
   `webhook-timestamp`, `webhook-signature`), an HMAC-SHA256 of `"{id}.{timestamp}.{body}"` under the
   integration's signing secret (`whsec_…`).
@@ -33,8 +32,8 @@ None. The package talks to Moneta's App API over HTTPS with a typed `HttpClient`
 
 xUnit v3, `[Trait("Category", ...)]` and Given-When-Then names, as in the other billing packages. Unit
 tests run with recorded payloads and a stubbed HTTP client; the `ArturRios.Billing.Testing` conformance
-kit runs against the same stub. Trying the package by hand against a running Moneta is undecided until
-Moneta's first release is deployed.
+kit runs against the same stub. Before each release the package is also tried by
+hand against Moneta's homologation environment, which uses Stripe's test mode.
 
 ## External Dependencies
 
