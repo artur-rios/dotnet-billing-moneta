@@ -28,8 +28,8 @@ against the version of Moneta the package is built for:
 - **Authentication:** an API key in a request header (FR-AU-08), the seller taken from the key. Which header,
   and the key's format, so the package can check it at start-up.
 - **Idempotency:** an `Idempotency-Key` header on every creating or changing request, a repeat within 24 hours
-  answered with the first result (FR-CK-02). `IBillingProvider`'s operations carry no key, so the package
-  derives one: from the checkout's reference, and from the subscription id and the change for the others.
+  answered with the first result (FR-CK-02). `IBillingProvider`'s creating and changing operations now take
+  the app's key (decision 3 below), and the package passes it on.
 - **Envelope:** every answer is the owner's `DataOutput` with stable `moneta.*` message codes. The package maps
   those codes to `BillingResult`'s Rejected (with the code) and Unavailable.
 - **Webhooks:** Standard Webhooks: `webhook-id`, `webhook-timestamp`, `webhook-signature` (`v1,` and a base64
@@ -42,12 +42,12 @@ against the version of Moneta the package is built for:
 
 | `IBillingProvider` | Moneta (likely) |
 |---|---|
-| `CreateCheckoutAsync` | `POST /api/v1/checkouts`: the price the plan map names for the plan code and cycle, the quantity, the coupon code, the customer's email, the reference, the expiry and the return addresses; answers the checkout's public identifier and page address. Hosted style only. |
+| `CreateCheckoutAsync` | `POST /api/v1/checkouts`: the price the plan map names for the plan code and cycle, the quantity, the coupon code, the customer (its Moneta id, or its email), the reference, the expiry and the return addresses; answers the checkout's public identifier and page address. Hosted style only. |
 | `GetCheckoutStateAsync` | `GET /api/v1/checkouts/{id}`: Open, Paid, Failed, Expired and Canceled map one to one; a payment still pending is Processing |
 | `CancelCheckoutAsync` | `POST /api/v1/checkouts/{id}/cancel` |
 | `ChangePlanAsync` | `POST /api/v1/subscriptions/{id}/change` with the new price |
 | `ChangeQuantityAsync` | `POST /api/v1/subscriptions/{id}/change` with the new seats |
-| `CancelSubscriptionAsync` | `POST /api/v1/subscriptions/{id}/cancel`, at once |
+| `CancelSubscriptionAsync` | `POST /api/v1/subscriptions/{id}/cancel`, at once or at the end of the period, as the app asks |
 | `GetSubscriptionStateAsync` | `GET /api/v1/subscriptions/{id}`: only Canceled answers Canceled |
 | `CreatePortalSessionAsync` | `POST /api/v1/customers/{id}/session-links`: the customer area is Moneta's portal |
 | `GetPricesAsync` | `GET /api/v1/products`: every price not archived, with its amount in each currency |
@@ -60,7 +60,7 @@ against the version of Moneta the package is built for:
 | Trialing | Trialing | Access |
 | Active | Active | Access |
 | PastDue | PastDue | Access while Moneta retries |
-| Suspended | Unpaid (to confirm) | No access; the overdue bill is payable in the customer area, and paying it makes the subscription Active again |
+| Suspended | Unpaid | No access; the overdue bill is payable in the customer area, and paying it makes the subscription Active again |
 | Canceled | Canceled | No access |
 
 Moneta also states in every subscription whether it gives access (FR-EV-13). The package could expose that flag
@@ -85,13 +85,19 @@ instead of leaving each app to derive it from the state.
   through events they may ignore.
 - Moneta's own UI and API, which live in `moneta-api` and `moneta-ui`.
 
-## Open questions
+## Decisions (2026-12-12)
 
-1. **Suspended:** map it to `Unpaid` (no access, payable), or does the core need a neutral state of its own?
-2. **Customers:** open a checkout by the customer's email alone, as FR-CK-01 allows, or create the customer first
-   (`POST /api/v1/customers`) with the app's reference?
-3. **Idempotency keys:** derive them as above, or add an optional key to the core's requests?
-4. **Changes Moneta schedules:** a downgrade applies at the next renewal (FR-SB-23). `ChangePlanAsync` answers
-   true either way: should the app be told that the change is scheduled?
-5. **Cancellation at the period's end:** `CancelSubscriptionAsync` cancels at once, but Moneta's default is the
-   end of the period (FR-SB-26). Which does Heimdall want?
+The owner answered the open questions this brainstorm first ended with:
+
+1. **Suspended** maps to `Unpaid`: no access, the overdue bill payable in the customer area. The core gains
+   no state of its own.
+2. **Customers:** the core's `CheckoutRequest` gains an optional `CustomerEmail` (dotnet-billing#19). The
+   package sends Moneta the customer's id when it has one, else the email, else neither.
+3. **Idempotency keys:** the core's creating and changing operations take a required key
+   (dotnet-billing#19). The package sends it as Moneta's idempotency key.
+4. **Changes Moneta schedules:** `ChangePlanAsync` answers true; the app learns that a downgrade is
+   scheduled from the `subscription.updated` event.
+5. **Cancellation:** the core's `CancelSubscriptionAsync` takes a timing, Immediately or AtPeriodEnd
+   (dotnet-billing#19), and the package maps both.
+
+The testing kit and the Stripe, Paddle and Polar specifications follow in their own pull requests.
