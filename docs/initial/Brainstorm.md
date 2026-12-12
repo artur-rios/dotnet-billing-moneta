@@ -25,16 +25,16 @@ checkouts and subscriptions, never payment methods.
 From `moneta-docs`'s System Requirements Document (§5.9 *App API and Events*) at the time of writing. Check each
 against the version of Moneta the package is built for:
 
-- **Authentication:** an API key in a request header (FR-AU-08), the seller taken from the key. Which header,
+- **Authentication:** an API key in a request header (moneta FR-AU-08), the seller taken from the key. Which header,
   and the key's format, so the package can check it at start-up.
 - **Idempotency:** an `Idempotency-Key` header on every creating or changing request, a repeat within 24 hours
-  answered with the first result (FR-CK-02). `IBillingProvider`'s creating and changing operations now take
+  answered with the first result (moneta FR-CK-02). `IBillingProvider`'s creating and changing operations now take
   the app's key (decision 3 below), and the package passes it on.
 - **Envelope:** every answer is the owner's `DataOutput` with stable `moneta.*` message codes. The package maps
   those codes to `BillingResult`'s Rejected (with the code) and Unavailable.
 - **Webhooks:** Standard Webhooks: `webhook-id`, `webhook-timestamp`, `webhook-signature` (`v1,` and a base64
-  HMAC-SHA256 of `"{id}.{timestamp}.{body}"`), under the integration's secret (`whsec_…`) (FR-EV-07). The same
-  event id on every delivery (FR-EV-08), retried up to 3 days (FR-EV-09).
+  HMAC-SHA256 of `"{id}.{timestamp}.{body}"`), under the integration's secret (`whsec_…`) (moneta FR-EV-07). The same
+  event id on every delivery (moneta FR-EV-08), retried up to 3 days (moneta FR-EV-09).
 - **Prices:** `GET /api/v1/products` lists products and prices, each price with its amount in BRL, USD or both,
   which fits the new `Price` with one amount per currency.
 
@@ -63,7 +63,7 @@ against the version of Moneta the package is built for:
 | Suspended | Unpaid | No access; the overdue bill is payable in the customer area, and paying it makes the subscription Active again |
 | Canceled | Canceled | No access |
 
-Moneta also states in every subscription whether it gives access (FR-EV-13). The package could expose that flag
+Moneta also states in every subscription whether it gives access (moneta FR-EV-13). The package could expose that flag
 instead of leaving each app to derive it from the state.
 
 ## Scope
