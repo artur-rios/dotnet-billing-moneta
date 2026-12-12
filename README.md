@@ -139,11 +139,14 @@ before its pull request is opened.
 
 | Milestone | Delivers | Depends on | Issues | Status |
 |---|---|---|---|---|
-| M-01 — Foundation | The repository, solution, test project wired to the conformance kit, CI scripts, `yggdrasil.yml` and documentation site. | — | 1 | planned |
-| M-02 — Registration and checkouts | An app can register the provider and sell through Moneta's checkout: start one, read its state, and cancel it. | M-01 | 4 | planned |
-| M-03 — Webhooks | The provider reads Moneta's signed webhooks into neutral subscription and purchase events. | M-01, M-02 | 1 | planned |
-| M-04 — Subscription management | An app can change a subscription's plan or seats, cancel it at once or at period end, and ask whether Moneta canceled it. | M-01, M-02 | 4 | planned |
-| M-05 — Portal and prices | An app can open Moneta's customer area and read the prices of its plans and products. | M-01, M-02 | 2 | planned |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/137) | The repository, solution, test project wired to the conformance kit, CI scripts, `yggdrasil.yml` and documentation site. | — | 1 | 0 / 1 closed |
+| [M-02 — Registration and checkouts](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/138) | An app can register the provider and sell through Moneta's checkout: start one, read its state, and cancel it. | M-01 | 4 | 0 / 4 closed |
+| [M-03 — Webhooks](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/139) | The provider reads Moneta's signed webhooks into neutral subscription and purchase events. | M-01, M-02 | 1 | 0 / 1 closed |
+| [M-04 — Subscription management](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/140) | An app can change a subscription's plan or seats, cancel it at once or at period end, and ask whether Moneta canceled it. | M-01, M-02 | 4 | 0 / 4 closed |
+| [M-05 — Portal and prices](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/141) | An app can open Moneta's customer area and read the prices of its plans and products. | M-01, M-02 | 2 | 0 / 2 closed |
+
+The counts are as of when the milestones were created. The milestone pages on Forgejo are the live
+view.
 
 ## Backlog
 
@@ -151,38 +154,38 @@ before its pull request is opened.
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| — | Project scaffold and initial infrastructure | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | planned |
+| [#1](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/1) | Project scaffold and initial infrastructure | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | open |
 
 ### M-02 — Registration and checkouts
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| — | UC-01 — Register the provider | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-02 — Start a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-03 — Read a checkout's state | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-04 — Cancel a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#2](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/2) | UC-01 — Register the provider | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#3](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/3) | UC-02 — Start a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#4](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/4) | UC-03 — Read a checkout's state | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#5](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/5) | UC-04 — Cancel a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ### M-03 — Webhooks
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| — | UC-11 — Read a webhook | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#12](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/12) | UC-11 — Read a webhook | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ### M-04 — Subscription management
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| — | UC-05 — Change a subscription's plan | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-06 — Change a subscription's quantity | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-07 — Cancel a subscription | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-08 — Read whether a subscription is canceled | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#6](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/6) | UC-05 — Change a subscription's plan | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#7](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/7) | UC-06 — Change a subscription's quantity | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#8](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/8) | UC-07 — Cancel a subscription | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#9](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/9) | UC-08 — Read whether a subscription is canceled | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ### M-05 — Portal and prices
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| — | UC-09 — Open the customer portal | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
-| — | UC-10 — Read prices | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#10](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/10) | UC-09 — Open the customer portal | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#11](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/11) | UC-10 — Read prices | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ## Contributing
 
