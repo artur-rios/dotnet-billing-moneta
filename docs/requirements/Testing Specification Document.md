@@ -185,5 +185,5 @@ dotnet test src/ArturRios.Billing.Moneta.sln
 | With coverage, as CI runs it | `ci/coverage.sh` |
 
 Every test carries `[Trait("Category", "Unit")]`; the package has no host, so it has no `Functional`
-tests. CI's `test` check fails on a test with no category, and its `coverage` check fails when any
+tests. CI's `coverage` check fails on a test with no category, and when any
 test is skipped: every test must run. No coverage threshold is set.

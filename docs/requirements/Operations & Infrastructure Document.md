@@ -95,8 +95,8 @@ dotnet-billing-moneta/
 | IR-02 | The project shall be packable as `ArturRios.Billing.Moneta`, with its `<Version>` in the project file, referencing `ArturRios.Billing` and the .NET extension libraries the Technology Stack Document lists. |
 | IR-03 | The repository shall hold `tests/ArturRios.Billing.Moneta.Tests.csproj`, in the solution, referencing the package and `ArturRios.Billing.Testing`, with the test tools the Technology Stack Document lists. |
 | IR-04 | The test project shall hold `Support/MonetaStub`, built on the conformance kit's programmable `HttpMessageHandler`, and the conformance test class with an empty-but-compiling capability declaration, so the first use case only fills them in. |
-| IR-05 | The repository shall hold `ci/test.sh` (restore, format check, Release build, no test without a category), `ci/coverage.sh` (every test once with coverage, none skipped, the HTML report), `ci/pack.sh` (pack with the tag's version) and `ci/branch-policy.sh` (a `release/x.y.z` pull request carries that version), adapted from `dotnet-jwt`. |
-| IR-06 | The repository shall hold `yggdrasil.yml` with the `test` and `coverage` checks, the branch policy, the docs site's deploy input, and `publish.nuget`, as in `dotnet-jwt`. |
+| IR-05 | The repository shall hold `ci/test.sh` (restore, format check, Release build, no test without a category; run first by `ci/coverage.sh`), `ci/coverage.sh` (every test once with coverage, none skipped, the HTML report), `ci/pack.sh` (pack with the tag's version) and `ci/branch-policy.sh` (a `release/x.y.z` pull request carries that version), adapted from `dotnet-jwt`. |
+| IR-06 | The repository shall hold `yggdrasil.yml` with the `coverage` check alone, which runs `ci/test.sh` before the tests (there is no separate `test` check, as in `dotnet-jwt`), the branch policy, the docs site's deploy input, and `publish.nuget`, as in `dotnet-jwt`. |
 | IR-07 | The repository shall hold `CONTRIBUTING.md` (branching, commits, tests, releases), `CHANGELOG.md` (Keep a Changelog), `LICENSE` (Artur Rios Attribution License), `.editorconfig` and `renovate.json`, from `dotnet-jwt`. |
 | IR-08 | The repository shall hold a Hugo documentation site under `docs/`, with its `Dockerfile`, serving the coverage report at `/coverage-report/`, as `dotnet-jwt` does. |
 | IR-09 | The repository shall hold a `README.md` stating what the package is, how to install and register it, and linking the specifications. |
@@ -155,9 +155,9 @@ test or the repository. Tests use made-up values.
 
 ## 6. Build & Delivery
 
-1. **Pull requests** into `develop` and `main` run the `test` check (restore, `dotnet format
-   --verify-no-changes`, Release build, every test categorized), the `coverage` check (every test once
-   with coverage, none skipped, the HTML report) and the branch policy check, on Jenkins through
+1. **Pull requests** into `develop` and `main` run the `coverage` check (`ci/test.sh` first: restore, `dotnet format
+   --verify-no-changes`, Release build, every test categorized; then every test once with coverage, none
+   skipped, the HTML report) and the branch policy check, on Jenkins through
    `yggdrasil.yml`; the results are posted to Forgejo as commit statuses.
 2. **Releases** follow `CONTRIBUTING.md`: the CHANGELOG pull request into `develop`, then
    `release/x.y.z` into `main`, whose branch policy check requires `<Version>` to be `x.y.z`.
