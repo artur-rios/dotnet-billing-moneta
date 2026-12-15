@@ -1,0 +1,40 @@
+# The pipeline file of dotnet-billing-moneta and of its docs site. One file, two catalog entries: the library
+# (dotnet-billing-moneta: check coverage, publish.nuget) and their docs site (dotnet-billing-moneta-docs, once the catalog has it:
+# deploy.inputs coverage). Each job runs only its own entry's checks. `coverage` is the only check: it runs ci/test.sh
+# itself, so there is no `test` check for the catalog to run. Reference: yggdrasil's docs/catalog.md, "Repository pipeline file". Check it where the
+# catalog is, in the yggdrasil checkout:
+#   python3 scripts/pipeline_config.py describe dotnet-billing-moneta <this repository's checkout>
+#   python3 scripts/pipeline_config.py describe dotnet-billing-moneta-docs <this repository's checkout>
+# The scripts under ci/ run from the repository's root, so you can run them on your machine too.
+
+checks:
+  coverage:                              # format, build and test categories (ci/test.sh), then every test, once,
+                                         # with coverage, and the HTML report (ci/coverage.sh)
+    image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
+    run: ci/coverage.sh
+    # What the build, the format check and the tests read: the projects and tests, the solution, MSBuild and NuGet
+    # config, the SDK pin, the analyzers' .editorconfig, line endings (.gitattributes) and the scripts. A deploy of
+    # the docs site runs it anyway (deploy.inputs).
+    paths: ["src/**", "tests/**", "ci/coverage.sh", "ci/test.sh", "**/*.sln", "**/*.slnx", "**/*.props",
+            "**/*.targets", "**/*.rsp", "**/*.runsettings", "**/global.json", "**/[Nn]u[Gg]et.[Cc]onfig",
+            "**/.editorconfig", "**/.globalconfig", "**/.gitattributes"]
+    # docker: true                       # Functional tests that use Testcontainers need the CI engine's socket
+    credentials:
+      # ReportGenerator's PRO license. Not bound on renovate/* builds, nor when missing: the free report is made.
+      REPORTGENERATOR_LICENSE: reportgenerator-license
+    archive: "coverage-report/**"        # the docs site's image is built with it
+
+# Besides yggdrasil's common branch policy: a release/x.y.z pull request into main must carry that version in the
+# <Version> of the packed project, ArturRios.Billing.Moneta (ci/branch-policy.sh).
+branchPolicy:
+  image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+  run: sh ci/branch-policy.sh
+
+deploy:
+  inputs: [coverage]                     # the docs application's deploy runs coverage, and copies its archive in
+
+publish:
+  nuget:                                 # on the owner's version tag: packed here with no credential, pushed later
+    image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
+    run: ci/pack.sh                      # RELEASE_VERSION is the tag; the package must carry it
+    packages: "artifacts/*.nupkg"

@@ -47,19 +47,20 @@ recorded here when it is.
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **ArturRios.Billing** | `0.1.0` | the package | The contract: `IBillingProvider`, the neutral records and enums, `CheckoutRequestValidator`, `ReferenceProof`, `PrefixedSettings`, `PlanMap`, `CouponMap`, `SignatureComparison`, `WebhookHeaders`, `BillingErrorCodes`. |
-| **ArturRios.Billing.Testing** | `0.1.0` | the test project only | The conformance kit and its helpers: the programmable `HttpMessageHandler`, the log capture, the fixed clock. |
+| **ArturRios.Billing** | `0.3.0` | the package | The contract: `IBillingProvider`, the neutral records and enums, `CheckoutRequestValidator`, `ReferenceProof`, `PrefixedSettings`, `PlanMap`, `CouponMap`, `SignatureComparison`, `WebhookHeaders`, `BillingErrorCodes`. |
+| **ArturRios.Billing.Testing** | `0.4.0` | the test project only | The conformance kit and its helpers: the programmable `HttpMessageHandler`, the log capture, the fixed clock. |
 
-Both are the first versions of their packages, built before this one (see the family order in the
+The foundation pinned the versions released when it was built: `ArturRios.Billing` 0.3.0 and
+`ArturRios.Billing.Testing` 0.4.0 (see the family order in the
 [Development Workflow Document](Development%20Workflow%20Document.md)).
 
 ### 3.2 Third-party
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **Microsoft.Extensions.DependencyInjection.Abstractions** | latest stable at implementation time | registration | `IServiceCollection`, for `AddMonetaBilling`. |
-| **Microsoft.Extensions.Http** | latest stable at implementation time | `MonetaClient` | `IHttpClientFactory` and typed clients; `RemoveAllLoggers()` on the client. |
-| **Microsoft.Extensions.Logging.Abstractions** | latest stable at implementation time | `MonetaClient` | `ILogger<T>`, for path-template logs. |
+| **Microsoft.Extensions.DependencyInjection.Abstractions** | `10.0.16` | registration | `IServiceCollection`, for `AddMonetaBilling`. |
+| **Microsoft.Extensions.Http** | `10.0.16` | `MonetaClient` | `IHttpClientFactory` and typed clients; `RemoveAllLoggers()` on the client. |
+| **Microsoft.Extensions.Logging.Abstractions** | `10.0.16` | `MonetaClient` | `ILogger<T>`, for path-template logs. |
 
 Moneta has no SDK: the package talks to Moneta's App API through its own typed `HttpClient`, as the
 `dotnet-billing-polar` package does with Polar's API. JSON is read and written with `System.Text.Json`, part of .NET.
@@ -85,9 +86,9 @@ Moneta has no SDK: the package talks to Moneta's App API through its own typed `
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Result model | `BillingResult<T>` from ArturRios.Billing | `0.1.0` | Every provider call returns Ok, Rejected or Unavailable; nothing throws for Moneta or the network. |
-| Input validation | `CheckoutRequestValidator` from ArturRios.Billing | `0.1.0` | Run before any call; refusals carry the `billing.` error codes. |
-| Logging | Microsoft.Extensions.Logging | latest stable at implementation time | `ILogger<MonetaClient>`, with method, path template and status only. The client factory's own loggers are removed. |
+| Result model | `BillingResult<T>` from ArturRios.Billing | `0.3.0` | Every provider call returns Ok, Rejected or Unavailable; nothing throws for Moneta or the network. |
+| Input validation | `CheckoutRequestValidator` from ArturRios.Billing | `0.3.0` | Run before any call; refusals carry the `billing.` error codes. |
+| Logging | Microsoft.Extensions.Logging | `10.0.16` | `ILogger<MonetaClient>`, with method, path template and status only. The client factory's own loggers are removed. |
 | Cryptography | `System.Security.Cryptography` (.NET) | .NET 10 | HMAC-SHA256 for webhook signatures and, through ArturRios.Billing, the reference proof; constant-time comparison. |
 | Serialization | `System.Text.Json` (.NET) | .NET 10 | Request bodies, Moneta's answers and webhook payloads, in camelCase. |
 | Configuration | `Func<string, string?>` reader under a prefix | — | The app passes its own reader (environment variables in practice); `PrefixedSettings` reads `{PREFIX}_MONETA_*`. |
@@ -103,13 +104,13 @@ canonical list of the tools and versions.
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Test framework | xUnit v3 (`xunit.v3.mtp-off`) | `4.0.3` | Facts and theories, `[Trait("Category", "Unit")]`. |
-| Test runner | `xunit.runner.visualstudio` | `4.0.1` | `dotnet test` discovery and execution. |
+| Test framework | xUnit v3 (`xunit.v3.mtp-off`) | `4.0.4` | Facts and theories, `[Trait("Category", "Unit")]`. |
+| Test runner | `xunit.runner.visualstudio` | `4.0.2` | `dotnet test` discovery and execution. |
 | Test SDK | `Microsoft.NET.Test.Sdk` | `18.12.0` | The test host. |
 | Coverage collection | `coverlet.collector` | `10.1.1` | `--collect:"XPlat Code Coverage"` in `ci/coverage.sh`. |
 | Coverage report | ReportGenerator (`dotnet-reportgenerator-globaltool`) | `5.6.0` | HTML report, published by the docs site at `/coverage-report/`. |
-| Conformance | ArturRios.Billing.Testing | `0.1.0` | The shared contract tests, run against the stubbed Moneta App API. |
-| Test doubles | The kit's programmable `HttpMessageHandler` | `0.1.0` | `MonetaStub` is built on it. No mocking library is used. |
+| Conformance | ArturRios.Billing.Testing | `0.4.0` | The shared contract tests, run against the stubbed Moneta App API. |
+| Test doubles | The kit's programmable `HttpMessageHandler` | `0.4.0` | `MonetaStub` is built on it. No mocking library is used. |
 | Sample payloads | Recorded JSON files | — | Moneta answers and webhook bodies, written from `moneta-docs` §5.11 and, once Moneta's first release is deployed, checked against its homologation environment. |
 
 ---
@@ -121,14 +122,14 @@ canonical list of the tools and versions.
 | Platform | .NET (target `net10.0`) | `10` |
 | SDK | .NET SDK (CI image `mcr.microsoft.com/dotnet/sdk`) | `10.0.404` |
 | Language | C# | `latest` |
-| First-party | ArturRios.Billing | `0.1.0` |
-| First-party (tests) | ArturRios.Billing.Testing | `0.1.0` |
-| Third-party | Microsoft.Extensions.DependencyInjection.Abstractions | latest stable at implementation time |
-| Third-party | Microsoft.Extensions.Http | latest stable at implementation time |
-| Third-party | Microsoft.Extensions.Logging.Abstractions | latest stable at implementation time |
+| First-party | ArturRios.Billing | `0.3.0` |
+| First-party (tests) | ArturRios.Billing.Testing | `0.4.0` |
+| Third-party | Microsoft.Extensions.DependencyInjection.Abstractions | `10.0.16` |
+| Third-party | Microsoft.Extensions.Http | `10.0.16` |
+| Third-party | Microsoft.Extensions.Logging.Abstractions | `10.0.16` |
 | External API | Moneta App API | `/api/v1/` |
-| Tests | xunit.v3.mtp-off | `4.0.3` |
-| Tests | xunit.runner.visualstudio | `4.0.1` |
+| Tests | xunit.v3.mtp-off | `4.0.4` |
+| Tests | xunit.runner.visualstudio | `4.0.2` |
 | Tests | Microsoft.NET.Test.Sdk | `18.12.0` |
 | Tests | coverlet.collector | `10.1.1` |
 | CI tool | ReportGenerator | `5.6.0` |
