@@ -16,3 +16,6 @@ internal sealed record MonetaSubscription
     /// <summary>Whether it carries what a neutral subscription needs: an id, a state and a quantity of at least one.</summary>
     public bool Usable => !string.IsNullOrWhiteSpace(Id) && !string.IsNullOrWhiteSpace(State) && Quantity >= 1;
 }
+
+/// <summary>The body of <c>POST /subscriptions/{id}/change</c>: a price, a quantity, or both; null is not sent.</summary>
+internal sealed record MonetaSubscriptionChange(string? PriceId, int? Quantity);

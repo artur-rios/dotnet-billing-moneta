@@ -52,4 +52,26 @@ internal static class MonetaPayloads
             ["subscriptionId"] = subscriptionId,
             ["billId"] = null
         };
+
+    /// <summary>A Subscription object.</summary>
+    public static Dictionary<string, object?> Subscription(string state = "Active") => new()
+    {
+        ["id"] = SubscriptionId,
+        ["customerId"] = CustomerId,
+        ["priceId"] = "0b1f6f3e-0000-4000-8000-000000000002",
+        ["quantity"] = 2,
+        ["couponCode"] = null,
+        ["currency"] = "BRL",
+        ["state"] = state,
+        ["givesAccess"] = state != "Canceled",
+        ["currentPeriodStart"] = "2026-12-01T12:00:00Z",
+        ["currentPeriodEnd"] = "2027-12-01T12:00:00Z",
+        ["trialEnd"] = null,
+        ["cancelAtPeriodEnd"] = false,
+        ["canceledAt"] = null,
+        ["suspendedAt"] = null,
+        ["scheduledPriceId"] = null,
+        ["scheduledQuantity"] = null,
+        ["metadata"] = new Dictionary<string, string>()
+    };
 }

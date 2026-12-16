@@ -163,7 +163,19 @@ public sealed class MonetaBillingProvider : IBillingProvider
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> ChangePlanAsync(string subscriptionId, string planCode, BillingCycles cycle,
-        string idempotencyKey, CancellationToken cancellationToken) => NotYet<bool>();
+        string idempotencyKey, CancellationToken cancellationToken)
+    {
+        if (IdempotencyKeys.Validate(idempotencyKey) is { } keyRefused)
+        {
+            return Task.FromResult(BillingResult<bool>.Rejected(keyRefused));
+        }
+
+        // FR-SU-01: only a plan's price, never a one-off product's.
+        return Options.Prices.IdFor(planCode, cycle) is { } priceId
+            ? WriteSubscriptionAsync(subscriptionId, "change", new MonetaSubscriptionChange(priceId, null),
+                idempotencyKey, cancellationToken)
+            : Task.FromResult(BillingResult<bool>.Rejected(BillingErrorCodes.UnknownPlan));
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> ChangeQuantityAsync(string subscriptionId, int quantity, string idempotencyKey,
@@ -210,6 +222,23 @@ public sealed class MonetaBillingProvider : IBillingProvider
         Client().SendAsync<MonetaCheckout>(
             new MonetaCall(HttpMethod.Get, $"checkouts/{Uri.EscapeDataString(checkoutId ?? "")}", CheckoutTemplate),
             checkout => !string.IsNullOrWhiteSpace(checkout.Id) && checkout.State is not null, cancellationToken);
+
+    /// <summary>
+    ///     <c>POST /subscriptions/{id}/{action}</c> under the app's key: Ok <c>true</c> whether Moneta applies the change
+    ///     at once or schedules it (FR-SU-02, FR-SU-04, FR-SU-05).
+    /// </summary>
+    private async Task<BillingResult<bool>> WriteSubscriptionAsync(string subscriptionId, string action, object body,
+        string idempotencyKey, CancellationToken cancellationToken)
+    {
+        var written = await Client().SendAsync<MonetaSubscription>(
+            new MonetaCall(HttpMethod.Post, $"subscriptions/{Uri.EscapeDataString(subscriptionId ?? "")}/{action}",
+                $"/subscriptions/{{id}}/{action}", body, idempotencyKey),
+            subscription => !string.IsNullOrWhiteSpace(subscription.Id), cancellationToken);
+
+        return written.Outcome == BillingOutcomes.Ok
+            ? BillingResult<bool>.Ok(true)
+            : Fail<MonetaSubscription, bool>(written);
+    }
 
     /// <summary>A state Moneta does not document: logged with the path template, and Unavailable (FR-CK-12).</summary>
     private BillingResult<T> Undocumented<T>(string template, string state)

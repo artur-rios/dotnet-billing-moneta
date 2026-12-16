@@ -14,6 +14,7 @@ internal sealed class MonetaTestProvider
     public const string ProYearly = "0b1f6f3e-0000-4000-8000-000000000002";
     public const string Ebook = "0b1f6f3e-0000-4000-8000-000000000003";
     public const string CheckoutsPath = "/api/v1/checkouts";
+    public const string SubscriptionsPath = "/api/v1/subscriptions";
 
     private MonetaTestProvider(IBillingProvider provider, ProgrammableHttpHandler handler, LogCapture logs)
     {

@@ -39,5 +39,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   from the price map, trial and period ends, cancellation at period end, the verified reference), a one-off
   `checkout.paid` into a purchase, and every other event with neither. A body the package cannot read is
   Unreadable.
+- Plan changes (UC-05, #6): `ChangePlanAsync` resolves the plan code and cycle to its Moneta price and sends
+  `POST /subscriptions/{id}/change` with `priceId` under the app's idempotency key, answering Ok whether Moneta
+  applies the change at once or schedules a cheaper price for the next renewal; an unmapped plan is refused
+  `billing.unknown_plan` before Moneta is called.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
