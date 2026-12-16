@@ -1,5 +1,6 @@
 using ArturRios.Billing.Moneta.Client;
 using ArturRios.Billing.Moneta.Registration;
+using ArturRios.Billing.Moneta.Webhooks;
 using Microsoft.Extensions.Logging;
 
 namespace ArturRios.Billing.Moneta.Provider;
@@ -21,6 +22,7 @@ public sealed class MonetaBillingProvider : IBillingProvider
 
     private readonly IHttpClientFactory _clients;
     private readonly ILogger _logger;
+    private readonly MonetaWebhookReader _webhooks;
 
     /// <summary>Creates the provider; registration does it, from the app's settings.</summary>
     /// <param name="options">The checked settings.</param>
@@ -34,6 +36,7 @@ public sealed class MonetaBillingProvider : IBillingProvider
         ProofOptions = proofOptions;
         _clients = clients;
         _logger = logger;
+        _webhooks = new MonetaWebhookReader(options, proofOptions);
     }
 
     /// <summary>The checked settings.</summary>
@@ -185,7 +188,7 @@ public sealed class MonetaBillingProvider : IBillingProvider
 
     /// <inheritdoc />
     public WebhookReading ReadWebhook(IReadOnlyDictionary<string, string> headers, string body, DateTimeOffset now) =>
-        WebhookReading.Invalid.Instance;
+        _webhooks.Read(headers, body, now);
 
     private const string CheckoutTemplate = "/checkouts/{id}";
 

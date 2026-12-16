@@ -32,8 +32,7 @@ public sealed class MonetaFixture : IBillingProviderFixture
     public IBillingProviderStub Stub => _stub;
 
     /// <inheritdoc />
-    public IWebhookSigner Signer =>
-        throw new NotSupportedException("UC-11 signs webhooks the way Moneta does.");
+    public IWebhookSigner Signer => new MonetaSigner(WebhookSecret);
 
     /// <inheritdoc />
     public ProviderCapabilities Capabilities { get; } = new()
