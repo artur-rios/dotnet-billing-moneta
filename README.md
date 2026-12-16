@@ -8,9 +8,8 @@ subscriptions, renewals, retries and payment accounts, and the app keeps only it
 Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner also specifies: Moneta's
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
-> **Status:** the foundation is in place (solution, test project wired to the conformance kit, CI and
-> the documentation site); the use cases come next. `ArturRios.Billing.Moneta` has no code yet and is
-> not on nuget.org until its first release, `0.1.0`.
+> **Status:** the provider registers from its settings (UC-01); the other use cases come next.
+> `ArturRios.Billing.Moneta` is not on nuget.org until its first release, `0.1.0`.
 
 ## What it does
 
@@ -27,8 +26,8 @@ App API is laid out in `moneta-docs`, and a gap between the two is fixed in whic
   the checkout's metadata, reporting the reference only when the proof verifies.
 - Reads prices with their amount in each currency Moneta sells them in, BRL, USD or both.
 - Reads its settings under a prefix the app chooses; never logs ids, keys, secrets or bodies.
-- Will document, here once the code exists: creating the integration in Moneta's seller area, its API
-  key and webhook endpoint, the price map, and the events the package reads.
+- Documents, under [Setting up Moneta](#setting-up-moneta), creating the integration in Moneta's seller
+  area, its API key and webhook endpoint, the price and coupon maps, and the events the package reads.
 
 ## What it doesn't do
 
@@ -122,6 +121,54 @@ services.AddMonetaBilling(Environment.GetEnvironmentVariable, "MYAPP");
 The [System Requirements Document](docs/requirements/System%20Requirements%20Document.md) gives every
 setting's format and the overload that takes a ready options object.
 
+A missing or malformed setting stops the app at start-up with an `InvalidOperationException` that names the
+setting, never its value. An app that builds its settings itself passes a ready `MonetaOptions` to the other
+overload, which checks it by the same rules; either overload takes a `MonetaRegistrationOptions` with the
+app's plan codes, so start-up also fails when the price map lacks one, and its `ReferenceProofOptions`.
+
+## Setting up Moneta
+
+**Environments.** Moneta runs in development (`https://moneta-api-dev.techcraftsmen.net`), homologation
+(`https://moneta-api-hml.techcraftsmen.net`), where payments go through Stripe's test mode, and production.
+`{PREFIX}_MONETA_BASE_URL` is the environment's API address; the package calls its App API under
+`/api/v1`. It must be `https`, or `http` on localhost, with no query or fragment.
+
+**The integration and its API key.** In Moneta's seller area, an Owner or Admin creates an integration for
+the app under *Integrations* and creates an API key for it. The key is shown in full only once: put it in
+`{PREFIX}_MONETA_API_KEY` at once. A seller may hold several active keys, so a key is replaced by creating
+the new one, deploying it, then revoking the old one.
+
+**The webhook endpoint and its secret.** On the same integration, set the webhook endpoint to the app's
+`https` address that passes requests to `ReadWebhook`. Moneta generates the signing secret and shows it in
+full only once: put it in `{PREFIX}_MONETA_WEBHOOK_SECRET`. It has the Standard Webhooks form, `whsec_`
+followed by base64, and also keys the proof that carries the app's reference. Replacing it in Moneta ends
+the old one at once.
+
+**The events the package reads.** Moneta sends every event of the seller's to the endpoint. The package
+reads `subscription.*` events into the subscription they carry, and `checkout.paid` for a one-off product
+into a purchase; every other event, `checkout.*` for a plan included, is reported with neither, for the app
+to ignore or act on as it chooses.
+
+**The price map.** Each plan the app sells needs a monthly and a yearly price in Moneta's catalogue, and
+each one-off product one price. `{PREFIX}_MONETA_PRICE_IDS` maps the app's codes to Moneta's price ids
+(the UUIDs the seller area shows), comma-separated: `plan:monthlyPriceId:yearlyPriceId` for a plan,
+`product:priceId` for a one-off product. For example:
+
+```text
+pro:5f0c…-0001:5f0c…-0002,team:5f0c…-0003:5f0c…-0004,ebook:5f0c…-0005
+```
+
+A code or a price id may appear only once.
+
+**The coupon map.** `{PREFIX}_MONETA_COUPON_IDS` maps the app's coupon codes to the codes of Moneta's
+coupons, `code:monetaCouponCode` entries, comma-separated, such as `launch:LAUNCH10`. Whether customers may
+also type a code on Moneta's checkout page is the seller's setting in Moneta, not the package's.
+
+**The return addresses.** `{PREFIX}_MONETA_SUCCESS_URL` and `{PREFIX}_MONETA_CANCEL_URL` are where Moneta's
+checkout sends the customer after paying or leaving; without them the package refuses a checkout.
+`{PREFIX}_MONETA_RETURN_URL` is where Moneta's customer area links back to; without it, the customer area
+has no way back to the app. Each must be `https`, or `http` on localhost.
+
 ## Testing
 
 To work on the package itself, clone it from Forgejo:
@@ -176,7 +223,7 @@ view.
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| [#2](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/2) | UC-01 — Register the provider | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#2](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/2) | UC-01 — Register the provider | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#3](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/3) | UC-02 — Start a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 | [#4](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/4) | UC-03 — Read a checkout's state | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 | [#5](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/5) | UC-04 — Cancel a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
