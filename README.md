@@ -9,8 +9,8 @@ Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner 
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
 > **Status:** the provider registers (UC-01), opens, reads and cancels checkouts (UC-02 – UC-04), reads
-> Moneta's webhooks (UC-11), and changes, cancels and reads subscriptions (UC-05 – UC-08); the customer
-> portal and prices come next.
+> Moneta's webhooks (UC-11), changes, cancels and reads subscriptions (UC-05 – UC-08) and opens the customer
+> portal (UC-09); reading prices comes next.
 
 ## What it does
 
@@ -248,7 +248,7 @@ view.
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| [#10](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/10) | UC-09 — Open the customer portal | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#10](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/10) | UC-09 — Open the customer portal | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#11](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/11) | UC-10 — Read prices | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ## Contributing

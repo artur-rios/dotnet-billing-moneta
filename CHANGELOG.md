@@ -53,5 +53,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Subscription cancellation reads (UC-08, #9): `GetSubscriptionStateAsync` reads `GET /subscriptions/{id}` and
   answers Canceled only for Moneta's `Canceled`, NotCanceled for its other documented states, and Unavailable for
   a state it does not document (logged with the path template), a refusal or a failure.
+- The customer portal (UC-09, #10): `CreatePortalSessionAsync` sends `POST /customers/{id}/session-links`, with
+  `MONETA_RETURN_URL` as `returnUrl` when it is set, and answers with the link that opens the customer's area
+  once; a subscription id is accepted and not sent, since the area shows every subscription of the customer.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
