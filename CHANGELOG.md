@@ -25,5 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   are refused before Moneta is called. Moneta's answers become results the same way for every call: Rejected with
   Moneta's first error for a 4xx, Unavailable for a 429, a 5xx, a timeout, a network failure or an answer without
   what was asked; a failed call logs only its method, path template, status and code.
+- Checkout states (UC-03, #4): `GetCheckoutStateAsync` reads a checkout with `GET /checkouts/{id}` and maps
+  Moneta's `Open`, `Processing`, `Paid`, `Failed`, `Expired` and `Canceled` one to one, keeping the state as the
+  raw status; a state Moneta does not document is Unavailable, logged with the path template.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop

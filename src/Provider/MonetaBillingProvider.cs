@@ -91,8 +91,20 @@ public sealed class MonetaBillingProvider : IBillingProvider
     }
 
     /// <inheritdoc />
-    public Task<BillingResult<CheckoutStatus>> GetCheckoutStateAsync(string checkoutId,
-        CancellationToken cancellationToken) => NotYet<CheckoutStatus>();
+    public async Task<BillingResult<CheckoutStatus>> GetCheckoutStateAsync(string checkoutId,
+        CancellationToken cancellationToken)
+    {
+        var read = await ReadCheckoutAsync(checkoutId, cancellationToken);
+
+        if (read.Outcome != BillingOutcomes.Ok)
+        {
+            return Fail<MonetaCheckout, CheckoutStatus>(read);
+        }
+
+        return CheckoutState(read.Value!.State!) is { } state
+            ? BillingResult<CheckoutStatus>.Ok(new CheckoutStatus(state, read.Value.State!))
+            : Undocumented<CheckoutStatus>(CheckoutTemplate, read.Value.State!);
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<CheckoutCancellation>> CancelCheckoutAsync(string checkoutId, string idempotencyKey,
@@ -126,6 +138,35 @@ public sealed class MonetaBillingProvider : IBillingProvider
     /// <inheritdoc />
     public WebhookReading ReadWebhook(IReadOnlyDictionary<string, string> headers, string body, DateTimeOffset now) =>
         WebhookReading.Invalid.Instance;
+
+    private const string CheckoutTemplate = "/checkouts/{id}";
+
+    /// <summary>Moneta's checkout states, one to one (FR-CK-11); null for one Moneta does not document.</summary>
+    private static CheckoutStates? CheckoutState(string state) => state switch
+    {
+        "Open" => CheckoutStates.Open,
+        "Processing" => CheckoutStates.Processing,
+        "Paid" => CheckoutStates.Paid,
+        "Failed" => CheckoutStates.Failed,
+        "Expired" => CheckoutStates.Expired,
+        "Canceled" => CheckoutStates.Canceled,
+        _ => null
+    };
+
+    /// <summary><c>GET /checkouts/{id}</c>: a checkout with its id and state.</summary>
+    private Task<BillingResult<MonetaCheckout>> ReadCheckoutAsync(string checkoutId,
+        CancellationToken cancellationToken) =>
+        Client().SendAsync<MonetaCheckout>(
+            new MonetaCall(HttpMethod.Get, $"checkouts/{Uri.EscapeDataString(checkoutId ?? "")}", CheckoutTemplate),
+            checkout => !string.IsNullOrWhiteSpace(checkout.Id) && checkout.State is not null, cancellationToken);
+
+    /// <summary>A state Moneta does not document: logged with the path template, and Unavailable (FR-CK-12).</summary>
+    private BillingResult<T> Undocumented<T>(string template, string state)
+    {
+        _logger.LogWarning("Moneta {Path} answered the undocumented state {State}", template, state);
+
+        return BillingResult<T>.Unavailable();
+    }
 
     /// <summary>An absolute <c>http</c> or <c>https</c> address, or null.</summary>
     private static Uri? WebAddress(string? value) =>

@@ -27,6 +27,8 @@ public sealed class MonetaStub : IBillingProviderStub
         {
             ProviderOperations.CreateCheckout => (HttpMethod.Post, $"{Root}/checkouts",
                 (object)MonetaPayloads.Checkout(answer.RawStatus ?? "Open")),
+            ProviderOperations.GetCheckoutState => (HttpMethod.Get, $"{Root}/checkouts/{MonetaPayloads.CheckoutId}",
+                (object)MonetaPayloads.Checkout(answer.RawStatus ?? "Open")),
             _ => throw new NotSupportedException($"The stub has no route for {operation} yet: its use case adds it.")
         };
 
@@ -59,6 +61,8 @@ public sealed class MonetaStub : IBillingProviderStub
         var operation = (request.Method.Method, request.Path) switch
         {
             ("POST", $"{Root}/checkouts") => ProviderOperations.CreateCheckout,
+            ("GET", var path) when path.StartsWith($"{Root}/checkouts/", StringComparison.Ordinal) =>
+                ProviderOperations.GetCheckoutState,
             _ => (ProviderOperations?)null
         };
 

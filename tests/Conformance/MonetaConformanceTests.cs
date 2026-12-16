@@ -36,4 +36,21 @@ public sealed class MonetaConformanceTests : ConformanceSuite<MonetaFixture>
             Assert.Equal(("kit-key", "kit-ref"), (call.IdempotencyKey, call.Reference));
             Assert.True(ReferenceProof.Verifies(call.Reference, call.Proof, context.Fixture.WebhookSecret));
         });
+
+    [Fact]
+    public Task GivenEveryDeclaredCheckoutStatus_WhenTheKitReadsIt_ThenItMapsAsDeclared() =>
+        CheckAsync(async context =>
+        {
+            foreach (var status in context.Capabilities.CheckoutStatuses)
+            {
+                context.Stub.Answer(ProviderOperations.GetCheckoutState, StubAnswer.Status(status.RawStatus));
+
+                var result = await context.Provider.GetCheckoutStateAsync(MonetaPayloadsId,
+                    TestContext.Current.CancellationToken);
+
+                Assert.Equal((status.State, status.RawStatus), (result.Value!.State, result.Value.RawStatus));
+            }
+        });
+
+    private const string MonetaPayloadsId = Support.MonetaPayloads.CheckoutId;
 }
