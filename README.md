@@ -8,9 +8,9 @@ subscriptions, renewals, retries and payment accounts, and the app keeps only it
 Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner also specifies: Moneta's
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
-> **Status:** specification complete, implementation not started. There is no code yet: this
-> repository holds the specification, and `ArturRios.Billing.Moneta` is not on nuget.org until its
-> first release, `0.1.0`.
+> **Status:** the foundation is in place (solution, test project wired to the conformance kit, CI and
+> the documentation site); the use cases come next. `ArturRios.Billing.Moneta` has no code yet and is
+> not on nuget.org until its first release, `0.1.0`.
 
 ## What it does
 
@@ -144,6 +144,9 @@ Every test carries a `Category` trait, so each kind can be run on its own:
 |---|---|
 | Unit | `dotnet test src/ArturRios.Billing.Moneta.sln --filter "Category=Unit"` |
 
+CI runs `ci/coverage.sh`, which first runs `ci/test.sh` (format check, Release build, no test without a
+category), then every test once with coverage; [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
 The suite covers unit tests, the conformance kit included, all against a stubbed Moneta App API; manual
 tests use Moneta's homologation environment only. Every use case is expected to ship with its tests
 before its pull request is opened.
@@ -152,7 +155,7 @@ before its pull request is opened.
 
 | Milestone | Delivers | Depends on | Issues | Status |
 |---|---|---|---|---|
-| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/137) | The repository, solution, test project wired to the conformance kit, CI scripts, `yggdrasil.yml` and documentation site. | — | 1 | 0 / 1 closed |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/137) | The repository, solution, test project wired to the conformance kit, CI scripts, `yggdrasil.yml` and documentation site. | — | 1 | 1 / 1 closed |
 | [M-02 — Registration and checkouts](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/138) | An app can register the provider and sell through Moneta's checkout: start one, read its state, and cancel it. | M-01 | 4 | 0 / 4 closed |
 | [M-03 — Webhooks](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/139) | The provider reads Moneta's signed webhooks into neutral subscription and purchase events. | M-01, M-02 | 1 | 0 / 1 closed |
 | [M-04 — Subscription management](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/140) | An app can change a subscription's plan or seats, cancel it at once or at period end, and ask whether Moneta canceled it. | M-01, M-02 | 4 | 0 / 4 closed |
@@ -167,7 +170,7 @@ view.
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| [#1](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/1) | Project scaffold and initial infrastructure | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | open |
+| [#1](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/1) | Project scaffold and initial infrastructure | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | done |
 
 ### M-02 — Registration and checkouts
 
@@ -204,7 +207,8 @@ view.
 
 One use case = one branch = one issue = one pull request. The full process — branch naming, issue
 status lifecycle, the testing gate, and the Definition of Done — is in the [Development Workflow
-Document](docs/requirements/Development%20Workflow%20Document.md).
+Document](docs/requirements/Development%20Workflow%20Document.md); building, testing and releasing are
+in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The home of this repository is Forgejo, at
 https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta. A GitHub mirror, when there is one,
@@ -218,8 +222,7 @@ published to nuget.org as `ArturRios.Billing.Moneta` by the owner's version tag.
 
 ## Legal Details
 
-This project is licensed under the Artur Rios Attribution License, whose `LICENSE` file arrives with
-the foundation issue. It is free and open source: you may view, use, fork, modify, and extend it,
+This project is licensed under the [Artur Rios Attribution License](LICENSE). It is free and open source: you may view, use, fork, modify, and extend it,
 provided you credit the author, Artur Rios, with a link to
 [artur-rios.tech](https://artur-rios.tech) or
 [github.com/artur-rios](https://github.com/artur-rios).
