@@ -6,9 +6,9 @@ namespace ArturRios.Billing.Moneta.Tests.Support;
 /// <summary>Subscription answers and calls shared by UC-05 to UC-08's tests.</summary>
 internal static class SubscriptionTestSupport
 {
-    public const string Path = $"{MonetaTestProvider.SubscriptionsPath}/{MonetaPayloads.SubscriptionId}";
-    public const string ChangePath = $"{Path}/change";
-    public const string CancelPath = $"{Path}/cancel";
+    public const string SubscriptionPath = $"{MonetaTestProvider.SubscriptionsPath}/{MonetaPayloads.SubscriptionId}";
+    public const string ChangePath = $"{SubscriptionPath}/change";
+    public const string CancelPath = $"{SubscriptionPath}/cancel";
 
     public static CancellationToken Token => TestContext.Current.CancellationToken;
 

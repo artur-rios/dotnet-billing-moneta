@@ -50,5 +50,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Subscription cancellation (UC-07, #8): `CancelSubscriptionAsync` sends `POST /subscriptions/{id}/cancel` with
   `timing` `Immediately` or `AtPeriodEnd` under the app's idempotency key and answers Ok; Moneta's refusal, such
   as an already canceled subscription, is Rejected with its code.
+- Subscription cancellation reads (UC-08, #9): `GetSubscriptionStateAsync` reads `GET /subscriptions/{id}` and
+  answers Canceled only for Moneta's `Canceled`, NotCanceled for its other documented states, and Unavailable for
+  a state it does not document (logged with the path template), a refusal or a failure.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
