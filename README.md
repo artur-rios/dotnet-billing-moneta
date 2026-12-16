@@ -8,9 +8,9 @@ subscriptions, renewals, retries and payment accounts, and the app keeps only it
 Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner also specifies: Moneta's
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
-> **Status:** the provider registers (UC-01), opens, reads and cancels checkouts (UC-02 – UC-04), reads
-> Moneta's webhooks (UC-11), changes, cancels and reads subscriptions (UC-05 – UC-08) and opens the customer
-> portal (UC-09); reading prices comes next.
+> **Status:** every use case is built (UC-01 – UC-11): the provider registers from its settings, opens, reads
+> and cancels checkouts, reads Moneta's webhooks, changes, cancels and reads subscriptions, opens the
+> customer portal and reads prices. The first release, 0.1.0, comes next.
 
 ## What it does
 
@@ -249,7 +249,7 @@ view.
 | Issue | Work | Spec | Status |
 |---|---|---|---|
 | [#10](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/10) | UC-09 — Open the customer portal | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
-| [#11](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/11) | UC-10 — Read prices | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#11](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/11) | UC-10 — Read prices | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 
 ## Contributing
 
