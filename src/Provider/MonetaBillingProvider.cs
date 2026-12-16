@@ -217,8 +217,29 @@ public sealed class MonetaBillingProvider : IBillingProvider
     }
 
     /// <inheritdoc />
-    public Task<BillingResult<SubscriptionCancellationStates>> GetSubscriptionStateAsync(string subscriptionId,
-        CancellationToken cancellationToken) => NotYet<SubscriptionCancellationStates>();
+    public async Task<BillingResult<SubscriptionCancellationStates>> GetSubscriptionStateAsync(string subscriptionId,
+        CancellationToken cancellationToken)
+    {
+        const string template = "/subscriptions/{id}";
+        var read = await Client().SendAsync<MonetaSubscription>(
+            new MonetaCall(HttpMethod.Get, $"subscriptions/{Uri.EscapeDataString(subscriptionId ?? "")}", template),
+            subscription => !string.IsNullOrWhiteSpace(subscription.Id) &&
+                            !string.IsNullOrWhiteSpace(subscription.State), cancellationToken);
+
+        // FR-SU-08: a subscription that cannot be read, refused (4xx) included, is never reported canceled.
+        if (read.Outcome != BillingOutcomes.Ok)
+        {
+            return BillingResult<SubscriptionCancellationStates>.Unavailable();
+        }
+
+        return MonetaMapping.SubscriptionState(read.Value!.State) switch
+        {
+            SubscriptionStates.Canceled => BillingResult<SubscriptionCancellationStates>.Ok(
+                SubscriptionCancellationStates.Canceled),
+            null => Undocumented<SubscriptionCancellationStates>(template, read.Value.State!),
+            _ => BillingResult<SubscriptionCancellationStates>.Ok(SubscriptionCancellationStates.NotCanceled)
+        };
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<Uri>> CreatePortalSessionAsync(string customerId, string? subscriptionId,

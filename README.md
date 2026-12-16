@@ -9,8 +9,8 @@ Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner 
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
 > **Status:** the provider registers (UC-01), opens, reads and cancels checkouts (UC-02 – UC-04), reads
-> Moneta's webhooks (UC-11), and changes and cancels subscriptions (UC-05 – UC-07); reading a subscription's
-> cancellation, the portal and prices come next.
+> Moneta's webhooks (UC-11), and changes, cancels and reads subscriptions (UC-05 – UC-08); the customer
+> portal and prices come next.
 
 ## What it does
 
@@ -242,7 +242,7 @@ view.
 | [#6](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/6) | UC-05 — Change a subscription's plan | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#7](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/7) | UC-06 — Change a subscription's quantity | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#8](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/8) | UC-07 — Cancel a subscription | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
-| [#9](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/9) | UC-08 — Read whether a subscription is canceled | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#9](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/9) | UC-08 — Read whether a subscription is canceled | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 
 ### M-05 — Portal and prices
 
