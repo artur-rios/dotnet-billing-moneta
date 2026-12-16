@@ -43,5 +43,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `POST /subscriptions/{id}/change` with `priceId` under the app's idempotency key, answering Ok whether Moneta
   applies the change at once or schedules a cheaper price for the next renewal; an unmapped plan is refused
   `billing.unknown_plan` before Moneta is called.
+- Seat changes (UC-06, #7): `ChangeQuantityAsync` sends `POST /subscriptions/{id}/change` with `quantity` under
+  the app's idempotency key, answering Ok whether Moneta applies an increase at once, waits for its payment
+  (202), or schedules a decrease; a quantity below one is refused `billing.quantity_invalid` before Moneta is
+  called.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop

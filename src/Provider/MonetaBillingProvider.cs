@@ -179,7 +179,19 @@ public sealed class MonetaBillingProvider : IBillingProvider
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> ChangeQuantityAsync(string subscriptionId, int quantity, string idempotencyKey,
-        CancellationToken cancellationToken) => NotYet<bool>();
+        CancellationToken cancellationToken)
+    {
+        if (IdempotencyKeys.Validate(idempotencyKey) is { } keyRefused)
+        {
+            return Task.FromResult(BillingResult<bool>.Rejected(keyRefused));
+        }
+
+        // FR-SU-03: Moneta never sees a quantity below one; a price not per seat is Moneta's to refuse (AF-04).
+        return quantity < 1
+            ? Task.FromResult(BillingResult<bool>.Rejected(BillingErrorCodes.QuantityInvalid))
+            : WriteSubscriptionAsync(subscriptionId, "change", new MonetaSubscriptionChange(null, quantity),
+                idempotencyKey, cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> CancelSubscriptionAsync(string subscriptionId,
