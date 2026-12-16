@@ -20,4 +20,20 @@ public sealed class MonetaConformanceTests : ConformanceSuite<MonetaFixture>
 
             return Task.CompletedTask;
         });
+
+    [Fact]
+    public Task GivenAValidKey_WhenTheKitStartsACheckout_ThenTheStubSeesItWithTheReferenceAndItsProof() =>
+        CheckAsync(async context =>
+        {
+            context.Stub.Answer(ProviderOperations.CreateCheckout, StubAnswer.Ok());
+
+            var result = await context.Provider.CreateCheckoutAsync(
+                CheckoutRequest.ForSubscription(context.Catalog.PlanCode, BillingCycles.Monthly, "kit-ref",
+                    CheckoutStyles.Hosted), "kit-key", TestContext.Current.CancellationToken);
+
+            Assert.Equal(BillingOutcomes.Ok, result.Outcome);
+            var call = Assert.Single(context.Stub.Calls);
+            Assert.Equal(("kit-key", "kit-ref"), (call.IdempotencyKey, call.Reference));
+            Assert.True(ReferenceProof.Verifies(call.Reference, call.Proof, context.Fixture.WebhookSecret));
+        });
 }

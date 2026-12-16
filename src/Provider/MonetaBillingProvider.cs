@@ -1,4 +1,6 @@
+using ArturRios.Billing.Moneta.Client;
 using ArturRios.Billing.Moneta.Registration;
+using Microsoft.Extensions.Logging;
 
 namespace ArturRios.Billing.Moneta.Provider;
 
@@ -15,13 +17,23 @@ public sealed class MonetaBillingProvider : IBillingProvider
     /// <summary>The provider's name, <c>moneta</c>.</summary>
     public const string ProviderName = "moneta";
 
+    private static readonly CheckoutStyles[] s_styles = [CheckoutStyles.Hosted];
+
+    private readonly IHttpClientFactory _clients;
+    private readonly ILogger _logger;
+
     /// <summary>Creates the provider; registration does it, from the app's settings.</summary>
     /// <param name="options">The checked settings.</param>
     /// <param name="proofOptions">How references are signed and verified.</param>
-    internal MonetaBillingProvider(MonetaOptions options, ReferenceProofOptions proofOptions)
+    /// <param name="clients">Builds the App API client registration configured.</param>
+    /// <param name="logger">Where failed calls are logged.</param>
+    internal MonetaBillingProvider(MonetaOptions options, ReferenceProofOptions proofOptions,
+        IHttpClientFactory clients, ILogger logger)
     {
         Options = options;
         ProofOptions = proofOptions;
+        _clients = clients;
+        _logger = logger;
     }
 
     /// <summary>The checked settings.</summary>
@@ -34,8 +46,49 @@ public sealed class MonetaBillingProvider : IBillingProvider
     public string Name => ProviderName;
 
     /// <inheritdoc />
-    public Task<BillingResult<CheckoutSession>> CreateCheckoutAsync(CheckoutRequest request, string idempotencyKey,
-        CancellationToken cancellationToken) => NotYet<CheckoutSession>();
+    public async Task<BillingResult<CheckoutSession>> CreateCheckoutAsync(CheckoutRequest request,
+        string idempotencyKey, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (IdempotencyKeys.Validate(idempotencyKey) is { } keyRefused)
+        {
+            return BillingResult<CheckoutSession>.Rejected(keyRefused);
+        }
+
+        if (CheckoutRequestValidator.AsResult<CheckoutSession>(request, Options.Prices, Options.Coupons, s_styles) is
+            { } refused)
+        {
+            return refused;
+        }
+
+        if (Options.SuccessUrl is null || Options.CancelUrl is null)
+        {
+            return BillingResult<CheckoutSession>.Rejected(BillingErrorCodes.StyleNotConfigured);
+        }
+
+        var body = new MonetaCheckoutRequest(
+            Options.Prices.IdFor(request.Code, request.Cycle)!,
+            request.Quantity,
+            request.CouponCode is null ? null : Options.Coupons.IdFor(request.CouponCode),
+            request.CustomerId,
+            request.CustomerId is null ? request.CustomerEmail : null,
+            request.Reference,
+            ReferenceProof.Fields(request.Reference, Options.WebhookSecret, ProofOptions),
+            Options.SuccessUrl.AbsoluteUri,
+            Options.CancelUrl.AbsoluteUri);
+
+        var created = await Client().SendAsync<MonetaCheckout>(
+            new MonetaCall(HttpMethod.Post, "checkouts", "/checkouts", body, idempotencyKey),
+            checkout => !string.IsNullOrWhiteSpace(checkout.Id) && WebAddress(checkout.Url) is not null &&
+                        checkout.ExpiresAt is not null,
+            cancellationToken);
+
+        return created.Outcome == BillingOutcomes.Ok
+            ? BillingResult<CheckoutSession>.Ok(CheckoutSession.Hosted(created.Value!.Id!,
+                WebAddress(created.Value.Url)!, created.Value.ExpiresAt))
+            : Fail<MonetaCheckout, CheckoutSession>(created);
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<CheckoutStatus>> GetCheckoutStateAsync(string checkoutId,
@@ -73,6 +126,21 @@ public sealed class MonetaBillingProvider : IBillingProvider
     /// <inheritdoc />
     public WebhookReading ReadWebhook(IReadOnlyDictionary<string, string> headers, string body, DateTimeOffset now) =>
         WebhookReading.Invalid.Instance;
+
+    /// <summary>An absolute <c>http</c> or <c>https</c> address, or null.</summary>
+    private static Uri? WebAddress(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var address) &&
+        (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp)
+            ? address
+            : null;
+
+    private MonetaClient Client() =>
+        new(_clients.CreateClient(MonetaBillingRegistration.HttpClientName), _logger);
+
+    private static BillingResult<TOut> Fail<TIn, TOut>(BillingResult<TIn> failed) =>
+        failed.Outcome == BillingOutcomes.Rejected
+            ? BillingResult<TOut>.Rejected(failed.ErrorCode)
+            : BillingResult<TOut>.Unavailable();
 
     // Each operation comes with its use case (UC-02 to UC-11); until then it answers as Moneta unreachable would.
     private static Task<BillingResult<T>> NotYet<T>() => Task.FromResult(BillingResult<T>.Unavailable());
