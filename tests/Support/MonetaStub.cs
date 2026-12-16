@@ -23,6 +23,13 @@ public sealed class MonetaStub : IBillingProviderStub
     public void Answer(ProviderOperations operation, StubAnswer answer)
     {
         ArgumentNullException.ThrowIfNull(answer);
+        if (operation == ProviderOperations.CancelCheckout)
+        {
+            AnswerCancel(answer);
+
+            return;
+        }
+
         var (method, path, data) = operation switch
         {
             ProviderOperations.CreateCheckout => (HttpMethod.Post, $"{Root}/checkouts",
@@ -56,11 +63,44 @@ public sealed class MonetaStub : IBillingProviderStub
         }
     }
 
+    /// <summary>
+    ///     A cancellation reads the checkout first: a status answers the read, and an Open one, or a plain answer, is
+    ///     then canceled; a failure answers the read.
+    /// </summary>
+    private void AnswerCancel(StubAnswer answer)
+    {
+        var path = $"{Root}/checkouts/{MonetaPayloads.CheckoutId}";
+        var state = answer.Kind == StubAnswerKinds.Status ? answer.RawStatus! : "Open";
+
+        if (answer.Kind is not (StubAnswerKinds.Ok or StubAnswerKinds.Status))
+        {
+            Answer(ProviderOperations.GetCheckoutState, answer);
+
+            return;
+        }
+
+        var checkout = MonetaPayloads.Checkout(state);
+        if (answer.ExpiresAt is { } expiresAt)
+        {
+            checkout["expiresAt"] = expiresAt.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        }
+
+        Handler.Answer(HttpMethod.Get, path, HttpStatusCode.OK, MonetaPayloads.Ok(checkout));
+        if (state == "Open")
+        {
+            Handler.Answer(HttpMethod.Post, $"{path}/cancel", HttpStatusCode.OK,
+                MonetaPayloads.Ok(MonetaPayloads.Checkout("Canceled")));
+        }
+    }
+
     private static StubCall? Call(RecordedRequest request)
     {
         var operation = (request.Method.Method, request.Path) switch
         {
             ("POST", $"{Root}/checkouts") => ProviderOperations.CreateCheckout,
+            ("POST", var path) when path.StartsWith($"{Root}/checkouts/", StringComparison.Ordinal) &&
+                                    path.EndsWith("/cancel", StringComparison.Ordinal) =>
+                ProviderOperations.CancelCheckout,
             ("GET", var path) when path.StartsWith($"{Root}/checkouts/", StringComparison.Ordinal) =>
                 ProviderOperations.GetCheckoutState,
             _ => (ProviderOperations?)null

@@ -28,5 +28,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Checkout states (UC-03, #4): `GetCheckoutStateAsync` reads a checkout with `GET /checkouts/{id}` and maps
   Moneta's `Open`, `Processing`, `Paid`, `Failed`, `Expired` and `Canceled` one to one, keeping the state as the
   raw status; a state Moneta does not document is Unavailable, logged with the path template.
+- Checkout cancellation (UC-04, #5): `CancelCheckoutAsync` reads the checkout, then cancels an Open one with
+  `POST /checkouts/{id}/cancel` under the app's idempotency key. An Expired, Paid or Canceled checkout is answered
+  AlreadyExpired, AlreadyPaid or Canceled, and a Processing or Failed one NotCancelable with its expiry, sending
+  Moneta no change.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
