@@ -66,5 +66,23 @@ public sealed class MonetaConformanceTests : ConformanceSuite<MonetaFixture>
                 call => call.Operation == ProviderOperations.CancelCheckout).IdempotencyKey);
         });
 
+    [Fact]
+    public Task GivenADeliverySignedByTheFixturesSigner_WhenTheKitReadsIt_ThenItIsAnEventWithinTheTolerance() =>
+        CheckAsync(context =>
+        {
+            const string body =
+                "{\"id\":\"evt-kit\",\"type\":\"bill.paid\",\"createdAt\":\"2026-01-15T12:00:00Z\",\"data\":{}}";
+            var now = context.Clock.GetUtcNow();
+
+            Assert.IsType<WebhookReading.Event>(
+                context.Provider.ReadWebhook(context.Signer.Sign(body, now - context.Capabilities.WebhookTolerance),
+                    body, now));
+            Assert.IsType<WebhookReading.Invalid>(context.Provider.ReadWebhook(
+                context.Signer.Sign(body, now - context.Capabilities.WebhookTolerance - TimeSpan.FromSeconds(1)),
+                body, now));
+
+            return Task.CompletedTask;
+        });
+
     private const string MonetaPayloadsId = Support.MonetaPayloads.CheckoutId;
 }

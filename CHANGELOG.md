@@ -32,5 +32,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `POST /checkouts/{id}/cancel` under the app's idempotency key. An Expired, Paid or Canceled checkout is answered
   AlreadyExpired, AlreadyPaid or Canceled, and a Processing or Failed one NotCancelable with its expiry, sending
   Moneta no change.
+- Webhooks (UC-11, #12): `ReadWebhook` authenticates Moneta's deliveries under Standard Webhooks (the
+  `webhook-id`, `webhook-timestamp` and `webhook-signature` headers in any case, a 5-minute tolerance against the
+  `now` given, every `v1` signature compared in constant time) and reads them without throwing: a
+  `subscription.*` event into its subscription (Moneta's states mapped, `Suspended` as Unpaid, the plan and cycle
+  from the price map, trial and period ends, cancellation at period end, the verified reference), a one-off
+  `checkout.paid` into a purchase, and every other event with neither. A body the package cannot read is
+  Unreadable.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
