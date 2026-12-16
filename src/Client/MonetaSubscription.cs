@@ -19,3 +19,6 @@ internal sealed record MonetaSubscription
 
 /// <summary>The body of <c>POST /subscriptions/{id}/change</c>: a price, a quantity, or both; null is not sent.</summary>
 internal sealed record MonetaSubscriptionChange(string? PriceId, int? Quantity);
+
+/// <summary>The body of <c>POST /subscriptions/{id}/cancel</c>: <c>Immediately</c> or <c>AtPeriodEnd</c>.</summary>
+internal sealed record MonetaSubscriptionCancel(string Timing);

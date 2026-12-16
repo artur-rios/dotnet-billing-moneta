@@ -195,8 +195,26 @@ public sealed class MonetaBillingProvider : IBillingProvider
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> CancelSubscriptionAsync(string subscriptionId,
-        SubscriptionCancellationTimings timing, string idempotencyKey, CancellationToken cancellationToken) =>
-        NotYet<bool>();
+        SubscriptionCancellationTimings timing, string idempotencyKey, CancellationToken cancellationToken)
+    {
+        if (IdempotencyKeys.Validate(idempotencyKey) is { } keyRefused)
+        {
+            return Task.FromResult(BillingResult<bool>.Rejected(keyRefused));
+        }
+
+        // FR-SU-05; a timing the core does not define is never guessed into an immediate cancellation.
+        var sent = timing switch
+        {
+            SubscriptionCancellationTimings.Immediately => "Immediately",
+            SubscriptionCancellationTimings.AtPeriodEnd => "AtPeriodEnd",
+            _ => null
+        };
+
+        return sent is null
+            ? Task.FromResult(BillingResult<bool>.Unavailable())
+            : WriteSubscriptionAsync(subscriptionId, "cancel", new MonetaSubscriptionCancel(sent), idempotencyKey,
+                cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<SubscriptionCancellationStates>> GetSubscriptionStateAsync(string subscriptionId,
