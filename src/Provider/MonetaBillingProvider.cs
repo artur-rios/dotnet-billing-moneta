@@ -257,8 +257,69 @@ public sealed class MonetaBillingProvider : IBillingProvider
     }
 
     /// <inheritdoc />
-    public Task<BillingResult<IReadOnlyList<Price>>> GetPricesAsync(CancellationToken cancellationToken) =>
-        NotYet<IReadOnlyList<Price>>();
+    public async Task<BillingResult<IReadOnlyList<Price>>> GetPricesAsync(CancellationToken cancellationToken)
+    {
+        // FR-PP-03 – FR-PP-05, FR-PP-07: a mapped price whose amounts cannot be read makes the answer unusable, which
+        // the client logs with the path template and answers Unavailable.
+        List<Price>? prices = null;
+        var read = await Client().SendAsync<List<MonetaProduct?>>(
+            new MonetaCall(HttpMethod.Get, "products", "/products"),
+            products => (prices = Prices(products)) is not null, cancellationToken);
+
+        // FR-PP-06's log of a mapped price Moneta does not list needs the core's PlanMap to list its ids, which
+        // ArturRios.Billing 0.3.0 cannot; such a price is left out.
+        return read.Outcome == BillingOutcomes.Ok
+            ? BillingResult<IReadOnlyList<Price>>.Ok(prices!)
+            : Fail<List<MonetaProduct?>, IReadOnlyList<Price>>(read);
+    }
+
+    /// <summary>A <see cref="Price" /> for each listed price the map holds; null when one's amounts cannot be read.</summary>
+    private List<Price>? Prices(List<MonetaProduct?> products)
+    {
+        var prices = new List<Price>();
+
+        foreach (var price in products.SelectMany(product => product?.Prices ?? []))
+        {
+            if (price?.Id is not { } id || Options.Prices.Find(id) is not { } entry)
+            {
+                continue;
+            }
+
+            if (Amounts(price.Amounts) is not { } amounts)
+            {
+                return null;
+            }
+
+            prices.Add(new Price(entry.Code, entry.Cycle, amounts));
+        }
+
+        return prices;
+    }
+
+    /// <summary>At least one amount, each zero or more in a currency of three letters, no currency twice; or null.</summary>
+    private static List<PriceAmount>? Amounts(IReadOnlyList<MonetaAmount?>? listed)
+    {
+        if (listed is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var amounts = new List<PriceAmount>();
+        var currencies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var amount in listed)
+        {
+            if (amount is not { Amount: >= 0, Currency: { Length: 3 } currency } ||
+                !currency.All(char.IsAsciiLetter) || !currencies.Add(currency))
+            {
+                return null;
+            }
+
+            amounts.Add(new PriceAmount(amount.Amount.Value, currency));
+        }
+
+        return amounts;
+    }
 
     /// <inheritdoc />
     public WebhookReading ReadWebhook(IReadOnlyDictionary<string, string> headers, string body, DateTimeOffset now) =>

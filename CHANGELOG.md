@@ -56,5 +56,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The customer portal (UC-09, #10): `CreatePortalSessionAsync` sends `POST /customers/{id}/session-links`, with
   `MONETA_RETURN_URL` as `returnUrl` when it is set, and answers with the link that opens the customer's area
   once; a subscription id is accepted and not sent, since the area shows every subscription of the customer.
+- Prices (UC-10, #11): `GetPricesAsync` reads `GET /products` once and reports each listed price the price map
+  holds as a `Price` with its plan or product code, its cycle, and one amount per currency; a listed price the map
+  does not hold is left out, and a mapped price whose amounts cannot be read makes the whole read Unavailable,
+  logged with the path template. A mapped price Moneta no longer lists is left out without being logged: naming it
+  needs `ArturRios.Billing`'s `PlanMap` to list its ids, which 0.3.0 cannot.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
