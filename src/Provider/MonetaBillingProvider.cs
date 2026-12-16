@@ -242,8 +242,19 @@ public sealed class MonetaBillingProvider : IBillingProvider
     }
 
     /// <inheritdoc />
-    public Task<BillingResult<Uri>> CreatePortalSessionAsync(string customerId, string? subscriptionId,
-        CancellationToken cancellationToken) => NotYet<Uri>();
+    public async Task<BillingResult<Uri>> CreatePortalSessionAsync(string customerId, string? subscriptionId,
+        CancellationToken cancellationToken)
+    {
+        // FR-PP-02: the subscription is not sent; Moneta's customer area shows every subscription of the customer.
+        var link = await Client().SendAsync<MonetaSessionLink>(
+            new MonetaCall(HttpMethod.Post, $"customers/{Uri.EscapeDataString(customerId ?? "")}/session-links",
+                "/customers/{id}/session-links", new MonetaSessionLinkRequest(Options.ReturnUrl?.AbsoluteUri)),
+            answer => WebAddress(answer.Url) is not null, cancellationToken);
+
+        return link.Outcome == BillingOutcomes.Ok
+            ? BillingResult<Uri>.Ok(WebAddress(link.Value!.Url)!)
+            : Fail<MonetaSessionLink, Uri>(link);
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<IReadOnlyList<Price>>> GetPricesAsync(CancellationToken cancellationToken) =>
