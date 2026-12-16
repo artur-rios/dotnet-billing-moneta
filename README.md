@@ -8,8 +8,8 @@ subscriptions, renewals, retries and payment accounts, and the app keeps only it
 Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner also specifies: Moneta's
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
-> **Status:** the provider registers from its settings (UC-01) and opens checkouts (UC-02); the other use
-> cases come next.
+> **Status:** the provider registers from its settings (UC-01), opens checkouts (UC-02) and reads their
+> state (UC-03); the other use cases come next.
 > `ArturRios.Billing.Moneta` is not on nuget.org until its first release, `0.1.0`.
 
 ## What it does
@@ -226,7 +226,7 @@ view.
 |---|---|---|---|
 | [#2](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/2) | UC-01 — Register the provider | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#3](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/3) | UC-02 — Start a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
-| [#4](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/4) | UC-03 — Read a checkout's state | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#4](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/4) | UC-03 — Read a checkout's state | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#5](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/5) | UC-04 — Cancel a checkout | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 
 ### M-03 — Webhooks
