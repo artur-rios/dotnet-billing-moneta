@@ -18,5 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   client factory). A missing or malformed setting fails start-up, naming it and never its value. The README
   explains setting up Moneta: environments, the integration's API key and webhook secret, the price and coupon
   maps, and the return addresses.
+- Checkouts (UC-02, #3): `CreateCheckoutAsync` opens a checkout on Moneta's hosted page with
+  `POST /checkouts`: the mapped price and coupon, the quantity, the customer id or else the email, the reference
+  with its proof in the metadata, and the success and cancel addresses, under the app's idempotency key. A bad
+  key, an invalid request, an unmapped plan, product or coupon, the embedded style, or missing return addresses
+  are refused before Moneta is called. Moneta's answers become results the same way for every call: Rejected with
+  Moneta's first error for a 4xx, Unavailable for a 429, a 5xx, a timeout, a network failure or an answer without
+  what was asked; a failed call logs only its method, path template, status and code.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop

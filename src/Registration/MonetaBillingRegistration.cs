@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using ArturRios.Billing.Moneta.Provider;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ArturRios.Billing.Moneta.Registration;
 
@@ -12,6 +14,9 @@ public static class MonetaBillingRegistration
     ///     primary handler by this name.
     /// </summary>
     public const string HttpClientName = "ArturRios.Billing.Moneta";
+
+    /// <summary>The category the package logs failed Moneta calls under.</summary>
+    public const string LogCategory = "ArturRios.Billing.Moneta";
 
     private const string BaseUrl = "MONETA_BASE_URL";
     private const string ApiKey = "MONETA_API_KEY";
@@ -112,7 +117,8 @@ public static class MonetaBillingRegistration
             })
             .RemoveAllLoggers();
         services.AddSingleton<IBillingProvider>(provider => new MonetaBillingProvider(options,
-            registration.ProofOptions));
+            registration.ProofOptions, provider.GetRequiredService<IHttpClientFactory>(),
+            (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger(LogCategory)));
 
         return services;
     }
