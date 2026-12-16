@@ -204,10 +204,10 @@ before its pull request is opened.
 | Milestone | Delivers | Depends on | Issues | Status |
 |---|---|---|---|---|
 | [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/137) | The repository, solution, test project wired to the conformance kit, CI scripts, `yggdrasil.yml` and documentation site. | — | 1 | 1 / 1 closed |
-| [M-02 — Registration and checkouts](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/138) | An app can register the provider and sell through Moneta's checkout: start one, read its state, and cancel it. | M-01 | 4 | 0 / 4 closed |
-| [M-03 — Webhooks](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/139) | The provider reads Moneta's signed webhooks into neutral subscription and purchase events. | M-01, M-02 | 1 | 0 / 1 closed |
-| [M-04 — Subscription management](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/140) | An app can change a subscription's plan or seats, cancel it at once or at period end, and ask whether Moneta canceled it. | M-01, M-02 | 4 | 0 / 4 closed |
-| [M-05 — Portal and prices](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/141) | An app can open Moneta's customer area and read the prices of its plans and products. | M-01, M-02 | 2 | 0 / 2 closed |
+| [M-02 — Registration and checkouts](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/138) | An app can register the provider and sell through Moneta's checkout: start one, read its state, and cancel it. | M-01 | 4 | 4 / 4 closed |
+| [M-03 — Webhooks](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/139) | The provider reads Moneta's signed webhooks into neutral subscription and purchase events. | M-01, M-02 | 1 | 1 / 1 closed |
+| [M-04 — Subscription management](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/140) | An app can change a subscription's plan or seats, cancel it at once or at period end, and ask whether Moneta canceled it. | M-01, M-02 | 4 | 4 / 4 closed |
+| [M-05 — Portal and prices](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/milestone/141) | An app can open Moneta's customer area and read the prices of its plans and products. | M-01, M-02 | 2 | 2 / 2 closed |
 
 The counts are as of when the milestones were created. The milestone pages on Forgejo are the live
 view.
