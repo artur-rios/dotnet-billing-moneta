@@ -52,5 +52,19 @@ public sealed class MonetaConformanceTests : ConformanceSuite<MonetaFixture>
             }
         });
 
+    [Fact]
+    public Task GivenAnOpenCheckout_WhenTheKitCancelsIt_ThenTheKeyReachesTheCancelOnly() =>
+        CheckAsync(async context =>
+        {
+            context.Stub.Answer(ProviderOperations.CancelCheckout, StubAnswer.Status("Open"));
+
+            var result = await context.Provider.CancelCheckoutAsync(MonetaPayloadsId, "kit-cancel-key",
+                TestContext.Current.CancellationToken);
+
+            Assert.Equal(CheckoutCancellationStates.Canceled, result.Value!.State);
+            Assert.Equal("kit-cancel-key", Assert.Single(context.Stub.Calls,
+                call => call.Operation == ProviderOperations.CancelCheckout).IdempotencyKey);
+        });
+
     private const string MonetaPayloadsId = Support.MonetaPayloads.CheckoutId;
 }

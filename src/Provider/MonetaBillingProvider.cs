@@ -107,8 +107,56 @@ public sealed class MonetaBillingProvider : IBillingProvider
     }
 
     /// <inheritdoc />
-    public Task<BillingResult<CheckoutCancellation>> CancelCheckoutAsync(string checkoutId, string idempotencyKey,
-        CancellationToken cancellationToken) => NotYet<CheckoutCancellation>();
+    public async Task<BillingResult<CheckoutCancellation>> CancelCheckoutAsync(string checkoutId,
+        string idempotencyKey, CancellationToken cancellationToken)
+    {
+        if (IdempotencyKeys.Validate(idempotencyKey) is { } keyRefused)
+        {
+            return BillingResult<CheckoutCancellation>.Rejected(keyRefused);
+        }
+
+        // Step 2: Moneta cancels only an Open checkout, so the package reads it first (FR-CK-13).
+        var read = await ReadCheckoutAsync(checkoutId, cancellationToken);
+
+        if (read.Outcome != BillingOutcomes.Ok)
+        {
+            return Fail<MonetaCheckout, CheckoutCancellation>(read);
+        }
+
+        var checkout = read.Value!;
+
+        switch (CheckoutState(checkout.State!))
+        {
+            case CheckoutStates.Expired:
+                return Cancellation(CheckoutCancellationStates.AlreadyExpired);
+            case CheckoutStates.Paid:
+                return Cancellation(CheckoutCancellationStates.AlreadyPaid);
+            case CheckoutStates.Canceled:
+                return Cancellation(CheckoutCancellationStates.Canceled);
+            case CheckoutStates.Processing or CheckoutStates.Failed when checkout.ExpiresAt is { } expiresAt:
+                return BillingResult<CheckoutCancellation>.Ok(
+                    new CheckoutCancellation(CheckoutCancellationStates.NotCancelable, expiresAt));
+            case CheckoutStates.Open:
+                break;
+            case CheckoutStates.Processing or CheckoutStates.Failed:
+                return BillingResult<CheckoutCancellation>.Unavailable();
+            default:
+                return Undocumented<CheckoutCancellation>(CheckoutTemplate, checkout.State!);
+        }
+
+        // Step 3 (FR-CK-14); a refusal because it left Open in between is Moneta's code (AF-07).
+        var canceled = await Client().SendAsync<MonetaCheckout>(
+            new MonetaCall(HttpMethod.Post, $"checkouts/{Uri.EscapeDataString(checkoutId)}/cancel",
+                "/checkouts/{id}/cancel", IdempotencyKey: idempotencyKey),
+            answer => !string.IsNullOrWhiteSpace(answer.Id), cancellationToken);
+
+        return canceled.Outcome == BillingOutcomes.Ok
+            ? Cancellation(CheckoutCancellationStates.Canceled)
+            : Fail<MonetaCheckout, CheckoutCancellation>(canceled);
+
+        static BillingResult<CheckoutCancellation> Cancellation(CheckoutCancellationStates state) =>
+            BillingResult<CheckoutCancellation>.Ok(new CheckoutCancellation(state));
+    }
 
     /// <inheritdoc />
     public Task<BillingResult<bool>> ChangePlanAsync(string subscriptionId, string planCode, BillingCycles cycle,
