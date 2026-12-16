@@ -47,5 +47,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the app's idempotency key, answering Ok whether Moneta applies an increase at once, waits for its payment
   (202), or schedules a decrease; a quantity below one is refused `billing.quantity_invalid` before Moneta is
   called.
+- Subscription cancellation (UC-07, #8): `CancelSubscriptionAsync` sends `POST /subscriptions/{id}/cancel` with
+  `timing` `Immediately` or `AtPeriodEnd` under the app's idempotency key and answers Ok; Moneta's refusal, such
+  as an already canceled subscription, is Rejected with its code.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
