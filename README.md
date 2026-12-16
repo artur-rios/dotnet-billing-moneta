@@ -8,10 +8,9 @@ subscriptions, renewals, retries and payment accounts, and the app keeps only it
 Unlike the Paddle, Polar and Stripe packages, this one follows an API the owner also specifies: Moneta's
 App API is laid out in `moneta-docs`, and a gap between the two is fixed in whichever document is wrong.
 
-> **Status:** the provider registers from its settings (UC-01), opens checkouts (UC-02), reads their
-> state (UC-03), cancels them (UC-04) and reads Moneta's webhooks (UC-11); the subscription, portal and
+> **Status:** the provider registers (UC-01), opens, reads and cancels checkouts (UC-02 – UC-04), reads
+> Moneta's webhooks (UC-11) and changes a subscription's plan (UC-05); the other subscription, portal and
 > price use cases come next.
-> `ArturRios.Billing.Moneta` is not on nuget.org until its first release, `0.1.0`.
 
 ## What it does
 
@@ -240,7 +239,7 @@ view.
 
 | Issue | Work | Spec | Status |
 |---|---|---|---|
-| [#6](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/6) | UC-05 — Change a subscription's plan | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
+| [#6](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/6) | UC-05 — Change a subscription's plan | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#7](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/7) | UC-06 — Change a subscription's quantity | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 | [#8](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/8) | UC-07 — Cancel a subscription | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
 | [#9](https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/issues/9) | UC-08 — Read whether a subscription is canceled | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | open |
