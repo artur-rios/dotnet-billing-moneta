@@ -95,7 +95,7 @@ Events* and §5.11 *App API Payloads*.
 Prerequisites: the .NET SDK listed in the [Technology Stack
 Document](docs/requirements/Technology%20Stack%20Document.md).
 
-Once `0.1.0` is published, add the package from nuget.org:
+Add the package from nuget.org:
 
 ```bash
 dotnet add package ArturRios.Billing.Moneta

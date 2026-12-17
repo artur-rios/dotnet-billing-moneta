@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
 ### Added
 
 - The repository's foundation (#1): the solution, the package project referencing `ArturRios.Billing` 0.3.0, the
@@ -65,4 +67,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   environment, reads Moneta's webhooks through a tunnel, and prints a PASS or FAIL line for each check. It is
   outside the solution, so CI never runs it.
 
-[Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
+[Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/compare/0.1.0...develop
+[0.1.0]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/src/tag/0.1.0
