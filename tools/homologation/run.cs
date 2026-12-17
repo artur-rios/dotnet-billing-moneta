@@ -97,6 +97,12 @@ app.MapGet("/healthz", () => "ok");
 app.MapGet("/success", () => "Paid. Go back to the terminal and press Enter.");
 app.MapGet("/cancel", () => "You left the checkout. Go back to the terminal and press Enter.");
 app.MapGet("/return", () => "Moneta's customer area links back here.");
+app.MapFallback((HttpRequest request) =>
+{
+    Console.WriteLine($"      {request.Method} {request.Path} answered 404: is the integration's webhook endpoint missing " +
+                      "/webhook, or another run's address?");
+    return Results.NotFound();
+});
 app.MapPost("/webhook", async (HttpRequest request) =>
 {
     using var reader = new StreamReader(request.Body);
