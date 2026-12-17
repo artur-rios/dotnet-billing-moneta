@@ -98,7 +98,8 @@ requires it to match the `release/<version>` branch name.
    `## [Unreleased]` in [CHANGELOG.md](./CHANGELOG.md) to `## [<version>] - <yyyy-mm-dd>` above a fresh, empty
    `## [Unreleased]`, and update the compare links at the bottom.
 2. Once Moneta's first release is deployed, try the package by hand against Moneta's homologation environment, never
-   production, from the updated `develop`, and record the result in the release pull request.
+   production, from the updated `develop` (see [The by-hand homologation run](#the-by-hand-homologation-run)), and
+   record the result in the release pull request.
 3. Cut `release/<version>` from the updated `develop`, push it and open a pull request into `main`. Only `release/*`
    branches can be merged into `main`, and the branch policy check rejects a branch that carries a commit `develop`
    does not have or whose project's `<Version>` is not the branch's version.
@@ -116,3 +117,59 @@ Only the repository owner can push version tags. Jenkins builds the tag, which m
 packs the library with `ci/pack.sh` (it fails when the project's version differs from the tag) and pushes the packed
 package to nuget.org. The release is confirmed when the version is listed at
 <https://api.nuget.org/v3-flatcontainer/arturrios.billing.moneta/index.json>.
+
+### The by-hand homologation run
+
+[`tools/homologation/run.cs`](./tools/homologation/run.cs) drives the package the way an app would, against Moneta's
+homologation environment (`https://moneta-api-hml.techcraftsmen.net`), whose payments go through Stripe's test mode.
+It is outside the solution, so CI never runs it. It refuses Moneta's production address, and prints no key or secret.
+It needs the .NET SDK and [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
+Moneta delivers webhooks only to a public `https` address, and a Cloudflare quick tunnel gives the script one for as
+long as it runs, with no account.
+
+Homologation runs on demand: start it on the Application Server, as `ygg`, with `ygg env start homologation`, and stop
+it afterwards with `ygg env stop homologation`.
+
+1. Check out the updated `develop` (after the release preparation of step 1).
+2. In one terminal, open the tunnel and note the `https://….trycloudflare.com` address it prints. The address changes
+   each time the tunnel starts:
+
+   ```bash
+   cloudflared tunnel --url http://localhost:4243
+   ```
+
+3. In Moneta's homologation site (`https://moneta-hml.techcraftsmen.net`), in a seller you are an Owner of:
+   - **Payment accounts**: connect a Stripe account with its test-mode keys, and register the notification address
+     the page shows in Stripe's Dashboard, in test mode, as the page says.
+   - **Catalogue**: a product with a monthly and a yearly price, sold as a plan, and a product with a one-off price.
+     Note the three price ids.
+   - **Integrations**: a new integration with an API key (copy it at once), and its webhook endpoint set to the
+     tunnel's address followed by `/webhook` (copy the signing secret at once). On a later run, **Change address**
+     to the new tunnel: the secret stays the same.
+4. In another terminal, give the script those settings and run it. `read -rs` keeps the key and the secret out of
+   the shell's history and off the screen:
+
+   ```bash
+   read -rs HML_MONETA_API_KEY && export HML_MONETA_API_KEY
+   read -rs HML_MONETA_WEBHOOK_SECRET && export HML_MONETA_WEBHOOK_SECRET   # whsec_...
+   export HML_PUBLIC_URL=https://….trycloudflare.com
+   export HML_PLAN_MONTHLY_PRICE_ID=... HML_PLAN_YEARLY_PRICE_ID=... HML_PRODUCT_PRICE_ID=...
+   export HML_CUSTOMER_EMAIL=...   # optional: fills the customer's email in on the checkout page
+   dotnet run tools/homologation/run.cs
+   ```
+
+   It prints `PASS` or `FAIL` for each check, in this order:
+
+   - the tunnel reaches the script, and the three prices are read with their amounts;
+   - a subscription checkout opened, paid by hand (the script prints its address: pay with the card
+     `4242 4242 4242 4242`, any future date and any CVC, then press Enter), and read back as paid; its subscription
+     read from the webhooks, by its reference, and its `checkout.paid` read with neither a subscription nor a
+     purchase;
+   - a one-off checkout paid the same way, read back as paid, and read from its `checkout.paid` as a purchase;
+   - a checkout canceled, canceled again, read back as canceled, and its `checkout.canceled` read;
+   - the subscription read back, a customer area link, a change to the yearly cycle, a cancellation at period end and
+     one at once, each with its webhook, and the subscription read back as canceled;
+   - every webhook Moneta sent read, and none refused.
+
+5. Record the summary line (`N of N checks passed`) and anything that failed in the release pull request. Then stop
+   the tunnel, and the homologation environment if nothing else needs it.
