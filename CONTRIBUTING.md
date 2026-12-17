@@ -153,9 +153,9 @@ it afterwards with `ygg env stop homologation`.
    - **Integrations**: a new integration with an API key (copy it at once), and its webhook endpoint set to the
      tunnel's address followed by `/webhook` (copy the signing secret at once). On a later run, **Change address**
      to the new tunnel: the secret stays the same.
-4. In another terminal, give the script those settings and run it. An empty price list means the integration's
-   seller has no catalogue: the integration and the products must be in the same seller. `read -rs` keeps the key and the secret out of
-   the shell's history and off the screen:
+4. In another terminal, give the script those settings and run it. `read -rs` keeps the key and the secret out of
+   the shell's history and off the screen. An empty price list means the integration's seller has no catalogue: the
+   integration and the products must be in the same seller.
 
    ```bash
    read -rs HML_MONETA_API_KEY && export HML_MONETA_API_KEY
