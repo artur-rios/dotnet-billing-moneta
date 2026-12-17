@@ -61,5 +61,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   does not hold is left out, and a mapped price whose amounts cannot be read makes the whole read Unavailable,
   logged with the path template. A mapped price Moneta no longer lists is left out without being logged: naming it
   needs `ArturRios.Billing`'s `PlanMap` to list its ids, which 0.3.0 cannot.
+- The by-hand homologation run (`tools/homologation/run.cs`): it drives the package against Moneta's homologation
+  environment, reads Moneta's webhooks through a tunnel, and prints a PASS or FAIL line for each check. It is
+  outside the solution, so CI never runs it.
 
 [Unreleased]: https://git.techcraftsmen.net/artur-rios/dotnet-billing-moneta/commits/branch/develop
