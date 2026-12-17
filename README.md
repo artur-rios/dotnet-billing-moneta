@@ -152,8 +152,9 @@ to ignore or act on as it chooses.
 
 **The price map.** Each plan the app sells needs a monthly and a yearly price in Moneta's catalogue, and
 each one-off product one price. `{PREFIX}_MONETA_PRICE_IDS` maps the app's codes to Moneta's price ids
-(the UUIDs the seller area shows), comma-separated: `plan:monthlyPriceId:yearlyPriceId` for a plan,
-`product:priceId` for a one-off product. For example:
+(UUIDs), comma-separated: `plan:monthlyPriceId:yearlyPriceId` for a plan, `product:priceId` for a one-off
+product. The seller area does not show price ids: list them with the integration's key from Moneta's App API,
+`GET /api/v1/products`, as CONTRIBUTING's homologation run does. For example:
 
 ```text
 pro:5f0c…-0001:5f0c…-0002,team:5f0c…-0003:5f0c…-0004,ebook:5f0c…-0005

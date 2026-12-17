@@ -139,20 +139,31 @@ it afterwards with `ygg env stop homologation`.
    ```
 
 3. In Moneta's homologation site (`https://moneta-hml.techcraftsmen.net`), in a seller you are an Owner of:
-   - **Payment accounts**: connect a Stripe account with its test-mode keys, and register the notification address
-     the page shows in Stripe's Dashboard, in test mode, as the page says.
-   - **Catalogue**: a product with a monthly and a yearly price, sold as a plan, and a product with a one-off price.
-     Note the three price ids.
+   - **Payment accounts**: connect Stripe with the account's test-mode secret and publishable keys, `BRL,USD` (or
+     the currencies the account takes) as the currencies, and `whsec_placeholder` as the webhook signing secret:
+     the notification address Stripe must call contains the payment account's id, so it exists only once the
+     account is connected. Then register that address in Stripe's Dashboard, in test mode, under Developers →
+     Webhooks, at API version `2026-11-18.endive`, with the fourteen events
+     [`ArturRios.Billing.Stripe.Gateway`](https://git.techcraftsmen.net/artur-rios/dotnet-billing-stripe) lists for
+     its endpoint, and put the endpoint's real `whsec_` secret in with **Replace credentials**. Until then Moneta
+     refuses Stripe's notifications, and no checkout becomes Paid.
+   - **Catalogue**: a product of the kind **Plan** with a **Monthly** and a **Yearly** price, and a product of the
+     kind **One-off** with one price, in currencies the payment account takes. They live in Moneta's catalogue:
+     products made in Stripe's Dashboard are not used.
    - **Integrations**: a new integration with an API key (copy it at once), and its webhook endpoint set to the
      tunnel's address followed by `/webhook` (copy the signing secret at once). On a later run, **Change address**
      to the new tunnel: the secret stays the same.
-4. In another terminal, give the script those settings and run it. `read -rs` keeps the key and the secret out of
+4. In another terminal, give the script those settings and run it. An empty price list means the integration's
+   seller has no catalogue: the integration and the products must be in the same seller. `read -rs` keeps the key and the secret out of
    the shell's history and off the screen:
 
    ```bash
    read -rs HML_MONETA_API_KEY && export HML_MONETA_API_KEY
    read -rs HML_MONETA_WEBHOOK_SECRET && export HML_MONETA_WEBHOOK_SECRET   # whsec_...
    export HML_PUBLIC_URL=https://….trycloudflare.com
+   # The seller area does not show price ids: list them, one line per price (product, interval, id).
+   curl -s -H "Authorization: Bearer $HML_MONETA_API_KEY" https://moneta-api-hml.techcraftsmen.net/api/v1/products \
+     | jq -r '.data[] | .name as $n | .prices[] | "\($n)\t\(.interval // "one-off")\t\(.id)"'
    export HML_PLAN_MONTHLY_PRICE_ID=... HML_PLAN_YEARLY_PRICE_ID=... HML_PRODUCT_PRICE_ID=...
    export HML_CUSTOMER_EMAIL=...   # optional: fills the customer's email in on the checkout page
    dotnet run tools/homologation/run.cs
