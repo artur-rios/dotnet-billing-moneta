@@ -143,7 +143,7 @@ it afterwards with `ygg env stop homologation`.
      the currencies the account takes) as the currencies, and `whsec_placeholder` as the webhook signing secret:
      the notification address Stripe must call contains the payment account's id, so it exists only once the
      account is connected. Then register that address in Stripe's Dashboard, in test mode, under Developers →
-     Webhooks, at API version `2026-11-18.endive`, with the fourteen events
+     Webhooks, at API version `2026-12-16.endive`, with the fourteen events
      [`ArturRios.Billing.Stripe.Gateway`](https://git.techcraftsmen.net/artur-rios/dotnet-billing-stripe) lists for
      its endpoint, and put the endpoint's real `whsec_` secret in with **Replace credentials**. Until then Moneta
      refuses Stripe's notifications, and no checkout becomes Paid.

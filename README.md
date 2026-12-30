@@ -10,7 +10,7 @@ App API is laid out in `moneta-docs`, and a gap between the two is fixed in whic
 
 > **Status:** every use case is built (UC-01 – UC-11): the provider registers from its settings, opens, reads
 > and cancels checkouts, reads Moneta's webhooks, changes, cancels and reads subscriptions, opens the
-> customer portal and reads prices. The first release, 0.1.0, comes next.
+> customer portal and reads prices. The first release, 0.1.0, is on nuget.org.
 
 ## What it does
 
