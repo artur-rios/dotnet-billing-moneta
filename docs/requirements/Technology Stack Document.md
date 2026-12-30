@@ -35,7 +35,7 @@ recorded here when it is.
 | Concern | Choice | Notes |
 | --- | --- | --- |
 | Runtime / framework | **.NET 10** | The package targets `net10.0`, like every `ArturRios.*` library. |
-| SDK | **.NET SDK 10.0.404** | The SDK of the CI image `mcr.microsoft.com/dotnet/sdk:10.0.404`; local builds use the same major version. |
+| SDK | **.NET SDK 10.0.405** | The SDK of the CI image `mcr.microsoft.com/dotnet/sdk:10.0.405`; local builds use the same major version. |
 | Language | **C#, `LangVersion` `latest`** | Tracks the newest language version the SDK supports, as in `dotnet-jwt`. |
 | Language features | Nullable reference types; XML documentation file generated | Project-wide, in `src/ArturRios.Billing.Moneta.csproj`. Every public member is documented. |
 
@@ -106,9 +106,9 @@ canonical list of the tools and versions.
 | --- | --- | --- | --- |
 | Test framework | xUnit v3 (`xunit.v3.mtp-off`) | `4.0.4` | Facts and theories, `[Trait("Category", "Unit")]`. |
 | Test runner | `xunit.runner.visualstudio` | `4.0.2` | `dotnet test` discovery and execution. |
-| Test SDK | `Microsoft.NET.Test.Sdk` | `18.12.0` | The test host. |
+| Test SDK | `Microsoft.NET.Test.Sdk` | `18.13.0` | The test host. |
 | Coverage collection | `coverlet.collector` | `10.1.1` | `--collect:"XPlat Code Coverage"` in `ci/coverage.sh`. |
-| Coverage report | ReportGenerator (`dotnet-reportgenerator-globaltool`) | `5.6.0` | HTML report, published by the docs site at `/coverage-report/`. |
+| Coverage report | ReportGenerator (`dotnet-reportgenerator-globaltool`) | `5.6.5` | HTML report, published by the docs site at `/coverage-report/`. |
 | Conformance | ArturRios.Billing.Testing | `0.4.0` | The shared contract tests, run against the stubbed Moneta App API. |
 | Test doubles | The kit's programmable `HttpMessageHandler` | `0.4.0` | `MonetaStub` is built on it. No mocking library is used. |
 | Sample payloads | Recorded JSON files | — | Moneta answers and webhook bodies, written from `moneta-docs` §5.11 and, once Moneta's first release is deployed, checked against its homologation environment. |
@@ -120,7 +120,7 @@ canonical list of the tools and versions.
 | Category | Package / Tool | Version |
 | --- | --- | --- |
 | Platform | .NET (target `net10.0`) | `10` |
-| SDK | .NET SDK (CI image `mcr.microsoft.com/dotnet/sdk`) | `10.0.404` |
+| SDK | .NET SDK (CI image `mcr.microsoft.com/dotnet/sdk`) | `10.0.405` |
 | Language | C# | `latest` |
 | First-party | ArturRios.Billing | `0.3.0` |
 | First-party (tests) | ArturRios.Billing.Testing | `0.4.0` |
@@ -130,7 +130,7 @@ canonical list of the tools and versions.
 | External API | Moneta App API | `/api/v1/` |
 | Tests | xunit.v3.mtp-off | `4.0.4` |
 | Tests | xunit.runner.visualstudio | `4.0.2` |
-| Tests | Microsoft.NET.Test.Sdk | `18.12.0` |
+| Tests | Microsoft.NET.Test.Sdk | `18.13.0` |
 | Tests | coverlet.collector | `10.1.1` |
-| CI tool | ReportGenerator | `5.6.0` |
+| CI tool | ReportGenerator | `5.6.5` |
 | Docs site | Hugo and Dart Sass | the versions `dotnet-jwt`'s docs site pins |
