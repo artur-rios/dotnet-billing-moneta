@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `MonetaOptions`' text no longer holds the API key or the webhook secret (#43). As a record it printed every
+  member, so `options.ToString()`, an interpolated string or a logger given the options wrote both in clear; the
+  package itself never printed them, but an app logging its configuration would have. The text now shows the
+  addresses and both secrets as `[redacted]`.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
