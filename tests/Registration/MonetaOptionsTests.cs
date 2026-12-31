@@ -21,6 +21,60 @@ public sealed class MonetaOptionsTests
             new ServiceCollection().AddMonetaBilling(options, registration));
 
     [Fact]
+    public void GivenOptions_WhenTheyAreTurnedIntoText_ThenNeitherTheApiKeyNorTheWebhookSecretIsInIt()
+    {
+        // Given
+        var options = Valid() with
+        {
+            SuccessUrl = new Uri("https://app.example.com/paid"),
+            CancelUrl = new Uri("https://app.example.com/left"),
+            ReturnUrl = new Uri("https://app.example.com/account")
+        };
+
+        // When
+        string[] texts = [options.ToString(), $"{options}", string.Format("{0}", options)];
+
+        // Then
+        Assert.All(texts, text =>
+        {
+            Assert.DoesNotContain(options.ApiKey, text);
+            Assert.DoesNotContain(options.WebhookSecret, text);
+            Assert.DoesNotContain("bW9uZXRhLXRlc3Qtc2VjcmV0", text);
+        });
+    }
+
+    [Fact]
+    public void GivenOptions_WhenTheyAreTurnedIntoText_ThenItSaysWhereMonetaIsAndThatTheSecretsAreSet()
+    {
+        // Given
+        var options = Valid() with { ReturnUrl = new Uri("https://app.example.com/account") };
+
+        // When
+        var text = options.ToString();
+
+        // Then
+        Assert.StartsWith("MonetaOptions { ", text);
+        Assert.Contains("BaseUrl = https://moneta.example.com/", text);
+        Assert.Contains("ApiKey = [redacted]", text);
+        Assert.Contains("WebhookSecret = [redacted]", text);
+        Assert.Contains("ReturnUrl = https://app.example.com/account", text);
+    }
+
+    [Fact]
+    public void GivenACopyOfTheOptions_WhenItIsTurnedIntoText_ThenItsSecretsAreHiddenToo()
+    {
+        // Given
+        var copy = Valid() with { ApiKey = "another-api-key-sentinel" };
+
+        // When
+        var text = copy.ToString();
+
+        // Then
+        Assert.DoesNotContain("another-api-key-sentinel", text);
+        Assert.DoesNotContain(copy.WebhookSecret, text);
+    }
+
+    [Fact]
     public void GivenValidOptions_WhenTheAppRegistersThem_ThenMonetaIsItsProvider()
     {
         // Given

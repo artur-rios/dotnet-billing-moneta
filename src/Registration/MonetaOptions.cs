@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace ArturRios.Billing.Moneta.Registration;
 
 /// <summary>
@@ -7,10 +9,13 @@ namespace ArturRios.Billing.Moneta.Registration;
 /// <remarks>
 ///     <see cref="MonetaBillingRegistration.AddMonetaBilling(Microsoft.Extensions.DependencyInjection.IServiceCollection, Func{string, string?}, string, MonetaRegistrationOptions?)" />
 ///     builds it from the app's settings; an app may also build it and pass it to the other overload, which checks it by
-///     the same rules. The API key and the webhook secret are never logged nor put in a message.
+///     the same rules. The API key and the webhook secret are never logged nor put in a message, and the options' own
+///     text (<c>ToString</c>) shows them as <c>[redacted]</c>.
 /// </remarks>
 public sealed record MonetaOptions
 {
+    private const string Redacted = "[redacted]";
+
     /// <summary>
     ///     Moneta's address in the environment the app uses: <c>https</c>, or <c>http</c> on localhost, with no query or
     ///     fragment. Every request goes to <c>{BaseUrl}/api/v1/…</c>.
@@ -40,4 +45,21 @@ public sealed record MonetaOptions
 
     /// <summary>Where Moneta's customer area links back to; without it, the customer area has no way back.</summary>
     public Uri? ReturnUrl { get; init; }
+
+    /// <summary>
+    ///     What the options' text holds, in place of the members a record prints by itself: the addresses, and the API
+    ///     key and the webhook secret as <c>[redacted]</c>. An app that logs its configuration, or puts the options in a
+    ///     message, therefore never writes either secret (NFR-01). The maps are left out: they print nothing of use.
+    /// </summary>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        builder
+            .Append("BaseUrl = ").Append(BaseUrl)
+            .Append(", ApiKey = ").Append(Redacted)
+            .Append(", WebhookSecret = ").Append(Redacted)
+            .Append(", SuccessUrl = ").Append(SuccessUrl)
+            .Append(", CancelUrl = ").Append(CancelUrl)
+            .Append(", ReturnUrl = ").Append(ReturnUrl);
+        return true;
+    }
 }
